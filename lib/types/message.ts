@@ -5,3 +5,9 @@ export interface Message {
   content: string;
   sent_at: Date;
 }
+
+export interface CreateMessageDto {
+  case_id: string;
+  user_id: string;
+  content: string;
+}
