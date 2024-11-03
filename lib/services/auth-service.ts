@@ -1,20 +1,44 @@
 import { supabase } from '../supabase';
 
 export class AuthService {
-    async signUp(email: string, password: string) {
+    //do we want to specify a redirect URL or is default homepage fine
+    async signUpWithEmail(email: string, password: string) {
         const { data, error } = await supabase.auth.signUp({
-            email,
-            password,
+            email: email,
+            password: password,
         });
         
         if (error) throw error;
         return data;
     }
 
-    async signIn(email: string, password: string) {
+    //If you want users to confirm their phone number on signup, 
+    //you need to set up an SMS provider. Each provider has its own configuration. 
+    //Supported providers include MessageBird, Twilio, Vonage, and TextLocal (community-supported).
+    async signUpWithPhone(phone: string, password: string) {
+        const { data, error } = await supabase.auth.signUp({
+            phone: phone,
+            password: password,
+        });
+        
+        if (error) throw error;
+        return data;
+    }
+
+    async signInWithEmail(email: string, password: string) {
         const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
+            email: email,
+            password: password,
+        });
+        
+        if (error) throw error;
+        return data;
+    }
+
+    async signInWithPhone(phone: string, password: string) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            phone: phone,
+            password: password,
         });
         
         if (error) throw error;
@@ -27,4 +51,21 @@ export class AuthService {
         if (error) throw error;
         return { message: 'signed out successfully' };
     }
+
+    // we should probably implement this in future
+    /*
+    async resetPasswordForEmail(email: string) {
+        const { data, error } = await supabase.auth.resetPasswordForEmail({
+            email, { redirectTo: changePasswordPage, //don't have real url yet
+        });
+        if (error) throw error;
+        return data
+    }
+
+    async updatePassword(password: string) {
+        const { data, error } = await supabase.auth.updateUser({ password: new_password );
+        if (error) throw error;  
+        return data
+    }
+    */
 }
