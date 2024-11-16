@@ -12,6 +12,7 @@ import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Stack } from "expo-router";
+import { AuthProvider, useAuth } from "../hooks/AuthContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -33,15 +34,50 @@ export default function RootLayout() {
   }
 
   return (
-    <GluestackUIProvider mode="light"><ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-        <Stack>
+    <AuthProvider>
+      <GluestackUIProvider mode="light">
+        <ThemeProvider
+          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+        >
+          {/* <Stack>
+            <Stack.Screen
+              name="index"
+              options={{ headerShown: false, title: "" }}
+            />
+            <Stack.Screen name="inside" options={{ title: "Angelito App" }} />
+            <Stack.Screen name="+not-found" />
+          </Stack> */}
+          <RootNavigator />
+        </ThemeProvider>
+      </GluestackUIProvider>
+    </AuthProvider>
+  );
+}
+
+function RootNavigator() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return null;
+  }
+
+  return (
+    <Stack>
+      {!user ? (
+        <Stack.Screen
+          name="sign-in"
+          options={{ headerShown: false, title: "Sign In" }}
+        />
+      ) : (
+        <>
           <Stack.Screen
             name="index"
             options={{ headerShown: false, title: "" }}
           />
-          <Stack.Screen name="inside" options={{ title: "Angelito App" }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-      </ThemeProvider></GluestackUIProvider>
+          <Stack.Screen name="sign-in" options={{ title: "Angelito App" }} />
+        </>
+      )}
+      <Stack.Screen name="+not-found" />
+    </Stack>
   );
 }
