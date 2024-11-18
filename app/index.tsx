@@ -1,7 +1,7 @@
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { SafeAreaView, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useAuth } from "@/hooks/AuthContext";
 
 export default function HomePage() {
@@ -12,22 +12,24 @@ export default function HomePage() {
     if (user) {
       router.push("/inside");
     } else {
-      router.push("/sign-in");
+      router.push("/");
     }
   };
 
   return (
     <SafeAreaView>
       <View>
-        <Box className="h-full w-full items-center justify-center">
-          <Button
-            size="md"
-            variant="solid"
-            action="positive"
-            onPress={handleNavigation}
-          >
-            <ButtonText>Open App</ButtonText>
-          </Button>
+        <Box className="h-full w-48 mx-auto items-stretch justify-center gap-8">
+          <Link href="/sign-in" asChild>
+            <Button size="md" variant="solid" action="positive">
+              <ButtonText>Sign In</ButtonText>
+            </Button>
+          </Link>
+          <Link href="/sign-up" asChild>
+            <Button size="md" variant="solid" action="positive">
+              <ButtonText>Sign Up</ButtonText>
+            </Button>
+          </Link>
         </Box>
       </View>
     </SafeAreaView>

@@ -11,7 +11,7 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -56,8 +56,14 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { user, isLoading } = useAuth();
+  const router = useRouter();
 
   if (isLoading) {
+    return null;
+  }
+
+  if (user) {
+    router.replace("/inside");
     return null;
   }
 
