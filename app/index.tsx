@@ -30,6 +30,12 @@ export default function HomePage() {
               <ButtonText>Sign Up</ButtonText>
             </Button>
           </Link>
+
+          <Link href="/client/incident" asChild>
+            <Button size="md" variant="solid" action="positive">
+              <ButtonText>Report Incidents</ButtonText>
+            </Button>
+          </Link>
         </Box>
       </View>
     </SafeAreaView>
