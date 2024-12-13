@@ -1,3 +1,6 @@
+// lib/services/message-service.ts
+
+
 import { supabase } from "../supabase";
 import { CreateMessageDto, Message } from "../types/message";
 
