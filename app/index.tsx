@@ -1,3 +1,5 @@
+// app/index.tsx
+
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { SafeAreaView, View } from "react-native";
