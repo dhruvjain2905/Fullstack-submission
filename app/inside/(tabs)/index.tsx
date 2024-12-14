@@ -49,6 +49,16 @@ export default function HomeScreen() {
           <ButtonText>Report new Incident</ButtonText>
         </Button>
       </Link>
+      <Link href="/client/incident/caselist" asChild>
+       <Button size="md" variant="solid" action="positive">
+         <ButtonText>Client Case List</ButtonText>
+       </Button>
+     </Link>
+     <Link href="/case-manager/caselist" asChild>
+       <Button size="md" variant="solid" action="positive">
+         <ButtonText>Case Manager Case List</ButtonText>
+       </Button>
+     </Link>
     </ParallaxScrollView>
   );
 }
