@@ -1,13 +1,13 @@
-import { Image, StyleSheet, Platform, Alert } from "react-native";
+import { Alert, Image, StyleSheet } from "react-native";
 
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 
-import { useAuth } from "@/hooks/AuthContext";
-import { Link, Stack, useRouter } from "expo-router";
 import { Button, ButtonText } from "@/components/ui/button";
+import { useAuth } from "@/hooks/AuthContext";
+import { Link, useRouter } from "expo-router";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -47,6 +47,16 @@ export default function HomeScreen() {
       <Link href="/client/incident" asChild>
         <Button size="md" variant="solid" action="positive">
           <ButtonText>Report new Incident</ButtonText>
+        </Button>
+      </Link>
+      <Link href="/client/caselist" asChild>
+        <Button size="md" variant="solid" action="positive">
+          <ButtonText>Client Case List</ButtonText>
+        </Button>
+      </Link>
+      <Link href="/case-manager/caselist" asChild>
+        <Button size="md" variant="solid" action="positive">
+          <ButtonText>Case Manager Case List</ButtonText>
         </Button>
       </Link>
     </ParallaxScrollView>
