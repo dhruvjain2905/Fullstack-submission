@@ -1,11 +1,8 @@
-import { Box } from "@/components/ui/box";
-import { Button, ButtonText } from "@/components/ui/button";
-import { SafeAreaView, View } from "react-native";
-import { Link, useRouter } from "expo-router";
 import { useAuth } from "@/hooks/AuthContext";
+import { Redirect, useRouter } from "expo-router";
 
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
 
   const handleNavigation = () => {
@@ -16,28 +13,13 @@ export default function HomePage() {
     }
   };
 
-  return (
-    <SafeAreaView>
-      <View>
-        <Box className="h-full w-48 mx-auto items-stretch justify-center gap-8">
-          <Link href="/sign-in" asChild>
-            <Button size="md" variant="solid" action="positive">
-              <ButtonText>Sign In</ButtonText>
-            </Button>
-          </Link>
-          <Link href="/sign-up" asChild>
-            <Button size="md" variant="solid" action="positive">
-              <ButtonText>Sign Up</ButtonText>
-            </Button>
-          </Link>
+  if (!isLoading) {
+    if (!user) {
+      return <Redirect href="/sign-in" />;
+    } else {
+      return <Redirect href="/inside" />;
+    }
+  }
 
-          <Link href="/client/incident" asChild>
-            <Button size="md" variant="solid" action="positive">
-              <ButtonText>Report Incidents</ButtonText>
-            </Button>
-          </Link>
-        </Box>
-      </View>
-    </SafeAreaView>
-  );
+  return null;
 }
