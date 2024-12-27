@@ -1,21 +1,17 @@
-import { Box } from "@/components/ui/box";
-import { Button, ButtonText } from "@/components/ui/button";
-import { Link } from "expo-router";
-import { SafeAreaView, View } from "react-native";
+import { useAuth } from "@/hooks/AuthContext";
+import { Redirect, useRouter } from "expo-router";
 
 export default function HomePage() {
-  return (
-    <SafeAreaView>
-      <View>
-        <Box className="h-full w-full items-center justify-center">
-          <Link href="/inside" asChild>
-            <Button size="md" variant="solid" action="positive">
-              <ButtonText>Open app</ButtonText>
-            </Button>
-          </Link>
-        </Box>
-      </View>
-    </SafeAreaView>
-  );
-}
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
 
+  if (!isLoading) {
+    if (!user) {
+      return <Redirect href="/sign-in" />;
+    } else {
+      return <Redirect href="/inside" />;
+    }
+  }
+
+  return null;
+}
