@@ -11,7 +11,7 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { Slot } from "expo-router";
+import { Stack } from "expo-router";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -53,5 +53,5 @@ function RootNavigator() {
     return null;
   }
 
-  return <Slot />;
+  return <Stack />;
 }
