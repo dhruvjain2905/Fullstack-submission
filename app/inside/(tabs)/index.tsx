@@ -1,15 +1,8 @@
-import { Alert, Image, StyleSheet } from "react-native";
-import { Image, StyleSheet, Platform, Alert } from "react-native";
-import { HelloWave } from "@/components/HelloWave";
+import { Image, StyleSheet, Alert, View } from "react-native";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-
-import { useAuth } from "@/hooks/AuthContext";
-import { Link, useRouter } from "expo-router";
 import { Button, ButtonText } from "@/components/ui/button";
 import { useAuth } from "@/hooks/AuthContext";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -24,8 +17,8 @@ export default function HomeScreen() {
   };
 
   // Simulating dynamic case IDs for demonstration
-  const clientCaseId = "123"; // Replace with actual logic for fetching dynamic IDs
-  const caseManagerCaseId = "456"; // Replace with actual logic for fetching dynamic IDs
+  const clientCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
+  const caseManagerCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
 
   return (
     <ParallaxScrollView
@@ -37,55 +30,56 @@ export default function HomeScreen() {
         />
       }
     >
-      {/* Sign Out Button */}
-      <Button
-        size="md"
-        variant="solid"
-        action="negative"
-        onPress={handleSignOut}
-        className="mt-4"
-      >
-        <ButtonText>Sign Out</ButtonText>
-      </Button>
+      <View>
+        {/* Sign Out Button */}
+        <Button
+          size="md"
+          variant="solid"
+          action="negative"
+          onPress={handleSignOut}
+          className="mt-4"
+        >
+          <ButtonText>Sign Out</ButtonText>
+        </Button>
 
-      {/* Welcome Header */}
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-
-      {/* Report New Incident Link */}
-      <Link href="/client/incident" asChild>
-        <Button size="md" variant="solid" action="positive">
+        {/* Report New Incident Link */}
+        <Button
+          size="md"
+          variant="solid"
+          action="positive"
+          onPress={() => router.push("/client/incident")}
+        >
           <ButtonText>Report New Incident</ButtonText>
         </Button>
-      </Link>
-      
-      <Link href="/client/caselist" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Client Case List</ButtonText>
-        </Button>
-      </Link>
 
-      <Link href="/case-manager/caselist" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Case Manager Case List</ButtonText>
-        </Button>
-      </Link>
-
-      {/* Client Messaging Link */}
-      <Link href={`/client/messaging/${clientCaseId}`} asChild>
-        <Button size="md" variant="solid" action="positive" className="mt-4">
+        {/* Client Messaging Button */}
+        <Button
+          size="md"
+          variant="solid"
+          action="positive"
+          className="mt-4"
+          onPress={() =>
+            router.push(`/client/messaging/${clientCaseId}`)
+          }
+        >
           <ButtonText>Client Messaging (Case ID: {clientCaseId})</ButtonText>
-        </Button>x
-      </Link>
-
-      {/* Case Manager Messaging Link */}
-      <Link href={`/case-manager/messaging/${caseManagerCaseId}`} asChild>
-        <Button size="md" variant="solid" action="positive" className="mt-4">
-          <ButtonText>Case Manager Messaging (Case ID: {caseManagerCaseId})</ButtonText>
         </Button>
-      </Link>
+
+        {/* Case Manager Messaging Button */}
+        <Button
+          size="md"
+          variant="solid"
+          action="positive"
+          className="mt-4"
+          onPress={() =>
+            router.push(`/case-manager/messaging/${caseManagerCaseId}`)
+          }
+        >
+          <ButtonText>
+            Case Manager Messaging (Case ID: {caseManagerCaseId})
+          </ButtonText>
+        </Button>
+      </View>
     </ParallaxScrollView>
   );
 }
