@@ -1,3 +1,4 @@
+import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -8,7 +9,7 @@ export default function IncidentPage() {
   const router = useRouter();
 
   return (
-    <>
+    <ThemedView>
       <Stack.Screen options={{ title: "Incident Report" }} />
       <Box className="h-full w-full px-4 py-6">
         <Text className="text-xl font-semibold mb-4">
@@ -24,6 +25,6 @@ export default function IncidentPage() {
           </Button>
         </Link>
       </Box>
-    </>
+    </ThemedView>
   );
 }

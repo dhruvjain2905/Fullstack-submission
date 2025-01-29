@@ -1,9 +1,8 @@
 import { useAuth } from "@/hooks/AuthContext";
-import { Redirect, useRouter } from "expo-router";
+import { Redirect } from "expo-router";
 
 export default function HomePage() {
   const { user, isLoading } = useAuth();
-  const router = useRouter();
 
   if (!isLoading) {
     if (!user) {
