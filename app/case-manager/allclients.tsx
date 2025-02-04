@@ -9,10 +9,12 @@ import UserService from "@/lib/services/user-service";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import { useState } from "react";
 import { ScrollView } from "react-native";
 
 export default function AllClientsPage() {
   const { user } = useAuth();
+  const [search, setSearch] = useState("");
   const caseManagerId = user.id;
   const userService = new UserService();
 
@@ -24,6 +26,12 @@ export default function AllClientsPage() {
     queryKey: ["clients", caseManagerId],
     queryFn: () => userService.getClientsForCaseManager(caseManagerId),
   });
+
+  const filteredClients = clients?.filter((client) =>
+    (client.first_name + " " + client.last_name)
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
 
   const getInitials = (firstName: string, lastName: string): string => {
     const firstInitial = firstName?.charAt(0) || "";
@@ -50,7 +58,11 @@ export default function AllClientsPage() {
           <Box className="bg-zinc-950 flex flex-row w-full items-center rounded-lg">
             <AntDesign name="search1" size={16} color="gray" className="p-4" />
             <Textarea className="flex-1 h-full border-0 py-1">
-              <TextareaInput placeholder="Search by name"></TextareaInput>
+              <TextareaInput
+                placeholder="Search by name"
+                value={search}
+                onChangeText={setSearch}
+              ></TextareaInput>
             </Textarea>
           </Box>
           {isLoading && (
@@ -67,7 +79,7 @@ export default function AllClientsPage() {
           {clients && (
             <ScrollView className="w-full">
               <Box className="py-6 w-full gap-6">
-                {clients.map((client) => (
+                {filteredClients?.map((client) => (
                   <Box key={client.id} className="w-full flex flex-row gap-4">
                     <Box className="w-14 h-14 rounded-full bg-zinc-700 flex items-center justify-center">
                       <Text className="text-lg font-bold">
