@@ -1,21 +1,41 @@
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonText } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
+import { useAuth } from "@/hooks/AuthContext";
+import UserService from "@/lib/services/user-service";
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 
 export default function AllClientsPage() {
+  const { user } = useAuth();
+  const caseManagerId = user.id;
+  const userService = new UserService();
+
+  const {
+    data: clients,
+    error,
+    isLoading,
+  } = useQuery({
+    queryKey: ["clients", caseManagerId],
+    queryFn: () => userService.getClientsForCaseManager(caseManagerId),
+  });
+
   return (
     <ThemedView>
       <Stack.Screen options={{ title: "All Clients" }} />
       <Box className="h-full w-full">
         <Box className="flex flex-row justify-between bg-zinc-800 p-6 pt-8 items-center">
-          <Text className="text-xl font-semibold">All Clients (9)</Text>
+          <Text className="text-xl font-semibold">
+            All Clients ({clients ? clients.length : 0})
+          </Text>
           <Button variant="solid" action="positive" size="sm">
             <AntDesign name="plus" size={12} color="white" />
-            <Text size="sm">Add new client</Text>
+            <ButtonText size="sm" className="text-white">
+              Add new client
+            </ButtonText>
           </Button>
         </Box>
         <Box className="bg-zinc-900 flex flex-grow p-6 items-center">
@@ -25,7 +45,24 @@ export default function AllClientsPage() {
               <TextareaInput placeholder="Search by name"></TextareaInput>
             </Textarea>
           </Box>
-          <Box className="py-2"></Box>
+          {isLoading && <Text>Loading...</Text>}
+          {clients && (
+            <Box className="py-6 w-full gap-6">
+              {[...clients, ...clients, ...clients, ...clients, ...clients].map(
+                (client) => (
+                  <Box key={client.id} className="w-full flex flex-row gap-4">
+                    <Box className="w-14 h-14 rounded-full bg-zinc-700"></Box>
+                    <Box className="flex flex-col justify-between">
+                      <Text className="text-lg font-semibold">Client Name</Text>
+                      <Text className="text-sm font-semibold opacity-70">
+                        keyword/headline
+                      </Text>
+                    </Box>
+                  </Box>
+                )
+              )}
+            </Box>
+          )}
         </Box>
       </Box>
     </ThemedView>
