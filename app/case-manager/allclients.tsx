@@ -1,6 +1,7 @@
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
@@ -52,7 +53,17 @@ export default function AllClientsPage() {
               <TextareaInput placeholder="Search by name"></TextareaInput>
             </Textarea>
           </Box>
-          {isLoading && <Text>Loading...</Text>}
+          {isLoading && (
+            <Box
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Spinner size="small" />
+            </Box>
+          )}
           {clients && (
             <ScrollView className="w-full">
               <Box className="py-6 w-full gap-6">
