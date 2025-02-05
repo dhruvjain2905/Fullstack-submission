@@ -16,7 +16,6 @@ const IncidentsList = ({ userType }) => {
      <Text className="text-2xl font-bold mb-4">
        {userType === 'client' ? 'My Cases' : 'Case Management'}
      </Text>
-    
      <View className="space-y-4">
        {incidents.map((incident) => (
          <Link
