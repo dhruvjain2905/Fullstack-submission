@@ -16,15 +16,12 @@ import {
 } from 'react-native';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/ui/button';
+import MessageService from '@/lib/services/message-service';
+import { Message, CreateMessageDto } from '@/lib/types/message';
+import { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase } from "@/lib/supabase";
 
 const { width, height } = Dimensions.get('window');
-
-interface Message {
-  id: string;
-  content: string;
-  user_id: string;
-  sent_at: Date;
-}
 
 type UserRole = 'client' | 'case-manager';
 
@@ -34,33 +31,77 @@ interface MessagingProps {
   userRole: UserRole;
 }
 
-const mockMessages: Message[] = [
-  {
-    id: '1',
-    content: 'Hello, how can I help you today?',
-    user_id: 'case-manager-1',
-    sent_at: new Date('2024-01-20T10:00:00'),
-  },
-  {
-    id: '2',
-    content: 'I need assistance with my case',
-    user_id: 'client-1',
-    sent_at: new Date('2024-01-20T10:01:00'),
-  },
-];
-
-const Messaging: React.FC<MessagingProps> = ({ userId, userRole }) => {
-  const [messages, setMessages] = useState<Message[]>(
-    mockMessages.filter(msg => 
-      userRole === 'client' 
-        ? msg.user_id.startsWith('case-manager')
-        : msg.user_id.startsWith('client')
-    )
-  );
+const Messaging: React.FC<MessagingProps> = ({ userId, userRole, caseId }) => {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const flatListRef = useRef<FlatList>(null);
+  const messageService = new MessageService();
   
   const keyboardOffset = Platform.OS === 'ios' ? StatusBar.currentHeight || 90 : 0;
+
+  // Add ref for subscription to prevent memory leaks
+  const subscriptionRef = useRef<RealtimeChannel | null>(null);
+
+  // Fetch initial messages
+  useEffect(() => {
+    const fetchMessages = async () => {
+      const fetchedMessages = await messageService.getMessagesByCase(caseId);
+      if (fetchedMessages) {
+        const filteredMessages = fetchedMessages.filter(msg => 
+          userRole === 'client' 
+            ? msg.user_id.startsWith('case-manager')
+            : msg.user_id.startsWith('client')
+        );
+        setMessages(filteredMessages);
+      }
+    };
+
+    fetchMessages();
+  }, [caseId, userRole]);
+
+  // Set up real-time subscription
+  useEffect(() => {
+    // Subscribe to new messages for this specific case
+    subscriptionRef.current = supabase
+      .channel(`messages:${caseId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `case_id=eq.${caseId}`,
+        },
+        async (payload) => {
+          // When a new message arrives
+          const newMessage = {
+            ...payload.new,
+            sent_at: new Date(payload.new.sent_at),
+          } as Message;
+
+          // Only add message if it matches the user role filter
+          const shouldAdd = userRole === 'client'
+            ? newMessage.user_id.startsWith('case-manager')
+            : newMessage.user_id.startsWith('client');
+
+          if (shouldAdd && newMessage.user_id !== userId) {
+            setMessages(prev => [...prev, newMessage]);
+            // Scroll to bottom for new messages
+            setTimeout(() => {
+              flatListRef.current?.scrollToEnd({ animated: false });
+            }, 50);
+          }
+        }
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      if (subscriptionRef.current) {
+        supabase.removeChannel(subscriptionRef.current);
+      }
+    };
+  }, [caseId, userRole, userId]);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -83,22 +124,24 @@ const Messaging: React.FC<MessagingProps> = ({ userId, userRole }) => {
     };
   }, []);
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!newMessage.trim()) return;
 
-    const message: Message = {
-      id: Date.now().toString(),
-      content: newMessage,
+    const messageDto: CreateMessageDto = {
+      case_id: caseId,
       user_id: userId,
-      sent_at: new Date(),
+      content: newMessage.trim(),
     };
 
-    setMessages((prev) => [...prev, message]);
-    setNewMessage('');
+    const sentMessage = await messageService.sendMessage(messageDto);
+    if (sentMessage) {
+      setMessages(prev => [...prev, sentMessage]);
+      setNewMessage('');
 
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: false });
-    }, 50);
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: false });
+      }, 50);
+    }
   };
 
   return (
@@ -136,7 +179,9 @@ const Messaging: React.FC<MessagingProps> = ({ userId, userRole }) => {
                       : styles.receivedTimeText,
                   ]}
                 >
-                  {item.sent_at.toLocaleTimeString()}
+                  {item.sent_at instanceof Date 
+                    ? item.sent_at.toLocaleTimeString()
+                    : new Date(item.sent_at).toLocaleTimeString()}
                 </Text>
               </View>
             )}
