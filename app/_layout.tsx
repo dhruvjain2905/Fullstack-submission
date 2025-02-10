@@ -1,6 +1,7 @@
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import "@/global.css";
 import { DarkTheme, ThemeProvider } from "@react-navigation/native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
@@ -11,6 +12,8 @@ import { AuthProvider, useAuth } from "../hooks/AuthContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -29,11 +32,13 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <GluestackUIProvider mode="dark">
-        <ThemeProvider value={DarkTheme}>
-          <RootNavigator />
-        </ThemeProvider>
-      </GluestackUIProvider>
+      <QueryClientProvider client={queryClient}>
+        <GluestackUIProvider mode="dark">
+          <ThemeProvider value={DarkTheme}>
+            <RootNavigator />
+          </ThemeProvider>
+        </GluestackUIProvider>
+      </QueryClientProvider>
     </AuthProvider>
   );
 }
