@@ -5,6 +5,9 @@ import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/AuthContext";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { Image } from "@/components/ui/image";
+// import { Link, LinkText } from "@/components/ui/link";
+import { Link } from "expo-router";
 import { Alert, SafeAreaView, View } from "react-native";
 
 export default function SignInPage() {
@@ -49,52 +52,78 @@ export default function SignInPage() {
   };
 
   return (
-    <SafeAreaView>
-      <View>
-        <Box className="h-full w-full items-center justify-center">
-          <View className="w-full max-w-sm space-y-6">
-            <Text className="text-2xl font-bold text-center mb-8">Sign In</Text>
+    <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
+      <View className="w-96 items-center">
+        <Image
+          source={require("/assets/images/icv-logo.png")}
+          alt="Logo"
+          className="w-24 h-24 mb-6"
+        />
+        <Text className="text-2xl font-bold text-white text-center mb-6">
+          Welcome Back!
+        </Text>
 
-            <View className="space-y-4 w-full">
-              <View className="space-y-2">
-                <Text className="font-medium">Email</Text>
-                <Input size="md" variant="outline">
-                  <InputField
-                    placeholder="Enter your email"
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                  />
-                </Input>
-              </View>
+        <View className="w-full mb-4">
+          <Text className="font-medium text-white mb-2">Email</Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl"
+          >
+            <InputField
+              className="text-neutral-500"
+              placeholder="example@gmail.com"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+            />
+          </Input>
+        </View>
 
-              <View className="space-y-2">
-                <Text className="font-medium">Password</Text>
-                <Input size="md" variant="outline">
-                  <InputField
-                    placeholder="Enter your password"
-                    value={password}
-                    onChangeText={setPassword}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    secureTextEntry
-                  />
-                </Input>
-              </View>
-            </View>
+        <View className="w-full mb-8 relative">
+          <Text className="font-medium text-white mb-2">
+            Enter your password
+          </Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl flex-row items-center"
+          >
+            <InputField
+              value={password}
+              onChangeText={setPassword}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              secureTextEntry
+            />
+          </Input>
+        </View>
 
-            <Button
-              size="md"
-              variant="solid"
-              action="positive"
-              onPress={handleSignIn}
-            >
-              <ButtonText>{isLoading ? "Signing in..." : "Sign In"}</ButtonText>
-            </Button>
-          </View>
-        </Box>
+        <Button
+          className="w-full h-16 bg-cyan-800 mb-4"
+          size="md"
+          variant="solid"
+          action="positive"
+          onPress={handleSignIn}
+        >
+          <ButtonText className="text-white">
+            {isLoading ? "Signing in..." : "Log In"}
+          </ButtonText>
+        </Button>
+        <Text className="text-sm text-center">
+          Don't have an account yet?{" "}
+          <Link href="/sign-up" className="underline">
+            Sign Up
+          </Link>
+        </Text>
+        <Text className="text-sm text-center pt-72">
+          Are you a case manager?{" "}
+          <Link href="/sign-up" className="underline">
+            Log in here
+          </Link>
+        </Text>
       </View>
     </SafeAreaView>
   );
