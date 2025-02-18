@@ -1,9 +1,9 @@
-import { Alert, SafeAreaView, View } from "react-native";
 import { Box } from "@/components/ui/box";
-import { Text } from "@/components/ui/text";
-import { Image } from "@/components/ui/image";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
+import { Text } from "@/components/ui/text";
 import { useRouter } from "expo-router";
+import { SafeAreaView, View } from "react-native";
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function WelcomePage() {
         <Box className="h-full w-full items-center justify-center">
           <View className="w-96 max-md space-y-6 items-center mb-14">
             <Image
-              source={require("/assets/images/icv-logo.png")}
+              source={require("/assets/images/ICV-logo.png")}
               alt="Logo"
               className="w-32 h-32 mb-16"
             />

@@ -1,11 +1,10 @@
-import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/AuthContext";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Image } from "@/components/ui/image";
 // import { Link, LinkText } from "@/components/ui/link";
 import { Link } from "expo-router";
 import { Alert, SafeAreaView, View } from "react-native";
@@ -55,7 +54,7 @@ export default function SignInPage() {
     <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
       <View className="w-96 items-center">
         <Image
-          source={require("/assets/images/icv-logo.png")}
+          source={require("/assets/images/ICV-logo.png")}
           alt="Logo"
           className="w-24 h-24 mb-6"
         />
