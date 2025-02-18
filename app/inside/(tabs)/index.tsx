@@ -59,6 +59,11 @@ export default function HomeScreen() {
           <ButtonText>Case Manager Case List</ButtonText>
         </Button>
       </Link>
+      <Link href="../emergency-contacts" asChild>
+        <Button size="md" variant="solid" action="positive">
+          <ButtonText>Add Emergency Contacts</ButtonText>
+        </Button>
+      </Link>
       <Link href="/case-manager/allclients" asChild>
         <Button size="md" variant="solid" action="positive">
           <ButtonText>Case Manager All Clients</ButtonText>
