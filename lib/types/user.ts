@@ -11,6 +11,8 @@ export interface User extends TimestampFields {
   id: string; // uuid
   role: UserRole;
   email: string;
+  first_name: string;
+  last_name: string;
 }
 
 export interface UserWithRelations extends User {
