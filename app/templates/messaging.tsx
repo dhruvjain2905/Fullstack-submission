@@ -27,13 +27,13 @@ export default function Messaging({ recipientId }: MessagingProps) {
   useEffect(() => {
     const fetchInitials = async () => {
       try {
-        const userData = await userService.getUserById(user.id);
+        const userData = await userService.getUserById(recipientId);
         setInitials(
           userData.first_name.charAt(0) + userData.last_name.charAt(0)
         );
       } catch (error) {
         console.error("Error fetching user data:", error);
-        setInitials("FL");
+        setInitials("--");
       }
     };
 
