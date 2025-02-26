@@ -74,6 +74,11 @@ export default function HomeScreen() {
           <ButtonText>Case Manager All Messages</ButtonText>
         </Button>
       </Link>
+      <Link href="/templates/messaging" asChild>
+        <Button size="md" variant="solid" action="positive">
+          <ButtonText>Messaging</ButtonText>
+        </Button>
+      </Link>
     </ParallaxScrollView>
   );
 }
