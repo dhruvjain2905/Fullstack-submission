@@ -74,9 +74,9 @@ export default function HomeScreen() {
           <ButtonText>Case Manager All Messages</ButtonText>
         </Button>
       </Link>
-      <Link href="/templates/messaging" asChild>
+      <Link href="/client/chat" asChild>
         <Button size="md" variant="solid" action="positive">
-          <ButtonText>Messaging</ButtonText>
+          <ButtonText>Client Chat</ButtonText>
         </Button>
       </Link>
     </ParallaxScrollView>
