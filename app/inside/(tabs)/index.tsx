@@ -74,6 +74,11 @@ export default function HomeScreen() {
           <ButtonText>Case Manager All Messages</ButtonText>
         </Button>
       </Link>
+      <Link href="/client/updateprofile" asChild>
+        <Button size="md" variant="solid" action="positive">
+          <ButtonText>Client Update Profile</ButtonText>
+        </Button>
+      </Link>
     </ParallaxScrollView>
   );
 }
