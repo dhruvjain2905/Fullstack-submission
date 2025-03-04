@@ -52,6 +52,17 @@ export default function HomeScreen() {
           <ButtonText>Report New Incident</ButtonText>
         </Button>
 
+        <Link href="/client/saved" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Saved Resources</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/caselist" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager Case List</ButtonText>
+          </Button>
+        </Link>
+
         {/* Client Messaging Button */}
         <Button
           size="md"
