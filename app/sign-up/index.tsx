@@ -23,8 +23,8 @@ const SignUp: React.FC = () => {
     if (password !== confirmPassword) {
       Alert.alert("Error", "Passwords do not match");
       return;
-    } else if (password.length < 12) {
-      Alert.alert("Error", "Password must be at least 12 characters");
+    } else if (password.length < 6) {
+      Alert.alert("Error", "Password must be at least 6 characters");
       return;
     }
     const regex = /(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])/;
