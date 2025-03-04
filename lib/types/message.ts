@@ -1,3 +1,5 @@
+// lib/types/message.ts
+
 export interface Message {
   id: string; // uuid
   case_id: string;
