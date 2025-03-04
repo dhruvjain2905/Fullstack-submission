@@ -1,217 +1,128 @@
-// app/templates/messaging.tsx
-import React, { useState, useRef, useEffect } from 'react';
-import {
-  SafeAreaView,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  TextInput,
-  View,
-  Text,
-  Dimensions,
-  TouchableWithoutFeedback,
-  Keyboard,
-  StatusBar,
-} from 'react-native';
-import { Button, ButtonText } from '@/components/ui/button';
-import MessageService from '@/lib/services/message-service';
-import { Message, CreateMessageDto } from '@/lib/types/message';
-import { RealtimeChannel } from '@supabase/supabase-js';
-import { supabase } from "@/lib/supabase";
-
-const { width, height } = Dimensions.get('window');
-
-type UserRole = 'client' | 'case-manager';
+import { Box } from "@/components/ui/box";
+import { Button, ButtonText } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
+import { Textarea, TextareaInput } from "@/components/ui/textarea";
+import { useAuth } from "@/hooks/AuthContext";
+import MessageService from "@/lib/services/message-service";
+import UserService from "@/lib/services/user-service";
+import { CreateMessageDto } from "@/lib/types/message";
+import Entypo from "@expo/vector-icons/Entypo";
+import Feather from "@expo/vector-icons/Feather";
+import { Link } from "expo-router";
+import { useEffect, useState } from "react";
 
 interface MessagingProps {
-  caseId: string;
-  userId: string;
-  userRole: UserRole;
+  recipientId: string;
 }
 
-const Messaging: React.FC<MessagingProps> = ({ userId, userRole, caseId }) => {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState('');
-  const flatListRef = useRef<FlatList>(null);
+export default function Messaging({ recipientId }: MessagingProps) {
+  const { user } = useAuth();
+  const userService = new UserService();
   const messageService = new MessageService();
-  
-  const keyboardOffset = Platform.OS === 'ios' ? StatusBar.currentHeight || 90 : 0;
 
-  // Add ref for subscription to prevent memory leaks
-  const subscriptionRef = useRef<RealtimeChannel | null>(null);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [initials, setInitials] = useState("");
 
-  // Fetch initial messages
   useEffect(() => {
-    const fetchMessages = async () => {
-      const fetchedMessages = await messageService.getMessagesByCase(caseId);
-      if (fetchedMessages) {
-        const filteredMessages = fetchedMessages.filter(msg => 
-          userRole === 'client' 
-            ? msg.user_id.startsWith('case-manager')
-            : msg.user_id.startsWith('client')
+    const fetchInitials = async () => {
+      try {
+        const userData = await userService.getUserById(recipientId);
+        setInitials(
+          userData.first_name.charAt(0) + userData.last_name.charAt(0)
         );
-        setMessages(filteredMessages);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        setInitials("--");
       }
     };
 
-    fetchMessages();
-  }, [caseId, userRole]);
-
-  // Set up real-time subscription
-  useEffect(() => {
-    // Subscribe to new messages for this specific case
-    subscriptionRef.current = supabase
-      .channel(`messages:${caseId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `case_id=eq.${caseId}`,
-        },
-        async (payload) => {
-          // When a new message arrives
-          const newMessage = {
-            ...payload.new,
-            sent_at: new Date(payload.new.sent_at),
-          } as Message;
-
-          // Only add message if it matches the user role filter
-          const shouldAdd = userRole === 'client'
-            ? newMessage.user_id.startsWith('case-manager')
-            : newMessage.user_id.startsWith('client');
-
-          if (shouldAdd && newMessage.user_id !== userId) {
-            setMessages(prev => [...prev, newMessage]);
-            // Scroll to bottom for new messages
-            setTimeout(() => {
-              flatListRef.current?.scrollToEnd({ animated: false });
-            }, 50);
-          }
-        }
-      )
-      .subscribe();
-
-    // Cleanup subscription on unmount
-    return () => {
-      if (subscriptionRef.current) {
-        supabase.removeChannel(subscriptionRef.current);
-      }
-    };
-  }, [caseId, userRole, userId]);
-
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      () => {
-        flatListRef.current?.scrollToEnd({ animated: false });
-      }
-    );
-
-    const keyboardDidHideListener = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        flatListRef.current?.scrollToEnd({ animated: false });
-      }
-    );
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
-  }, []);
+    fetchInitials();
+  }, [user.id]);
 
   const handleSendMessage = async () => {
-    if (!newMessage.trim()) return;
+    if (inputText.trim() === "") return;
 
-    const messageDto: CreateMessageDto = {
-      case_id: caseId,
-      user_id: userId,
-      content: newMessage.trim(),
+    const newMessage: CreateMessageDto = {
+      sender_user_id: user.id,
+      recipient_user_id: recipientId,
+      content: inputText,
     };
+    messageService.sendMessage(newMessage);
 
-    const sentMessage = await messageService.sendMessage(messageDto);
-    if (sentMessage) {
-      setMessages(prev => [...prev, sentMessage]);
-      setNewMessage('');
-
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: false });
-      }, 50);
-    }
+    // TODO: update ui to get message from server
+    setMessages([...messages, { id: messages.length + 1, ...newMessage }]); // add id for keying
+    setInputText("");
   };
 
   return (
-    <View className="flex-1 bg-gray-950">
-      <View className="flex-1">
-        <FlatList
-          ref={flatListRef}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View
-              className={`max-w-3/4 m-1 p-3 rounded-lg ${
-                item.user_id === userId 
-                  ? 'self-end bg-blue-500' 
-                  : 'self-start bg-gray-800'
-              }`}
-            >
-              <Text
-                className={`text-sm ${
-                  item.user_id === userId ? 'text-white' : 'text-gray-200'
-                }`}
-              >
-                {item.content}
-              </Text>
-              <Text
-                className={`text-xs mt-1 opacity-70 ${
-                  item.user_id === userId ? 'text-white' : 'text-gray-200'
-                }`}
-              >
-                {item.sent_at instanceof Date 
-                  ? item.sent_at.toLocaleTimeString()
-                  : new Date(item.sent_at).toLocaleTimeString()}
-              </Text>
-            </View>
-          )}
-          contentContainerStyle={{ padding: 16 }}
-          onContentSizeChange={() => {
-            flatListRef.current?.scrollToEnd({ animated: false });
-          }}
-          onLayout={() => {
-            flatListRef.current?.scrollToEnd({ animated: false });
-          }}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-        />
-      </View>
+    <Box className="h-full w-full flex flex-col justify-between">
+      <Box className="absolute top-0 left-0 w-full mt-16 px-7">
+        <Link href="/inside" asChild>
+          <Button
+            variant="link"
+            action="primary"
+            size="sm"
+            className="gap-1 self-start"
+          >
+            <Entypo name="chevron-left" size={16} color="white" />
+            <ButtonText size="sm" className="text-white">
+              Home
+            </ButtonText>
+          </Button>
+        </Link>
+      </Box>
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-      >
-        <View className="border-t border-gray-700 bg-gray-900 p-4 pb-6">
-          <View className="flex-row gap-2">
-            <TextInput
-              className="flex-1 min-h-[40px] px-4 py-2 bg-gray-800 border border-gray-700 rounded-full text-white"
-              value={newMessage}
-              onChangeText={setNewMessage}
-              placeholder="Type your message..."
-              placeholderTextColor="#9CA3AF"
-              multiline
-            />
-            <Button
-              onPress={handleSendMessage}
-              className="bg-blue-500 rounded-full px-4 py-2"
-            >
-              <ButtonText>Send</ButtonText>
-            </Button>
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </View>
+      {messages.length == 0 ? (
+        <Box className="flex-1">
+          <Box className="flex flex-col items-center mt-44 gap-12 px-16">
+            <Box className="w-28 h-28 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
+              <Text className="text-4xl font-medium">{initials}</Text>
+            </Box>
+            <Text className="text-white text-center text-lg">
+              {
+                "Your chat history will be saved here.\nYou can always come back here and resume this conversation."
+              }
+            </Text>
+          </Box>
+        </Box>
+      ) : (
+        <Box className="flex-1 p-6 pt-24">
+          <Box className="flex flex-col gap-3 pt-2">
+            {messages.map((message) => (
+              <Box
+                key={message.id}
+                className={`py-2 px-4 rounded-3xl max-w-[80%] ${
+                  message.sender_user_id === user.id
+                    ? "bg-blue-500 self-end rounded-br-none"
+                    : "bg-gray-700 self-start rounded-bl-none"
+                }`}
+              >
+                <Text className="text-white">{message.content}</Text>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )}
+
+      <Box className="px-6 pt-3 pb-12 flex flex-row gap-3 w-full">
+        <Textarea className="h-12 rounded-full px-5 border border-[#2A3741] focus:border flex-1">
+          <TextareaInput
+            placeholder="Type a message"
+            value={inputText}
+            onChangeText={setInputText}
+          ></TextareaInput>
+        </Textarea>
+        <Button
+          variant="link"
+          action="primary"
+          size="md"
+          className="rounded-full h-12 w-12 bg-[#626262] flex items-center justify-center"
+          onPress={handleSendMessage}
+        >
+          <Feather name="send" size={20} color="white" />
+        </Button>
+      </Box>
+    </Box>
   );
-};
-
-export default Messaging;
+}
