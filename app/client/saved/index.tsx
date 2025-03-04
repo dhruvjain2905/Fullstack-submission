@@ -1,14 +1,14 @@
-import React from "react";
-import { useNavigation } from "@react-navigation/native";
 import { Box } from "@/components/ui/box";
-import { Heading } from "@/components/ui/heading";
-import { VStack } from "@/components/ui/vstack";
 import { Card } from "@/components/ui/card";
-import { Text } from "@/components/ui/text";
+import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
 import { Pressable } from "@/components/ui/pressable";
-import { Bookmark, ArrowLeftToLine } from "lucide-react-native";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
+import { useNavigation } from "@react-navigation/native";
+import { ArrowLeftToLine, Bookmark } from "lucide-react-native";
+import React from "react";
 
 const SavedResources = () => {
   const navigation = useNavigation();
@@ -53,8 +53,8 @@ const SavedResources = () => {
         Saved Resources ({savedItems.length})
       </Heading>
       <VStack className="flex flex-col space-y-3">
-        {savedItems.map((item) => (
-          <Card size="md" variant="elevated" className="m-3">
+        {savedItems.map((item, i) => (
+          <Card key={i} size="md" variant="elevated" className="m-3">
             <HStack className="justify-between items-start">
               <Heading size="md" className="mb-1">
                 {item.title}
