@@ -27,13 +27,7 @@ const SignUp: React.FC = () => {
       Alert.alert("Error", "Password must be at least 6 characters");
       return;
     }
-    const regex = /(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])/;
-    if (!regex.test(password)) {
-      Alert.alert(
-        "password must contain at least one uppercase letter, one lowercase letter, and one digit"
-      );
-      return;
-    }
+
     try {
       await authService.signUp(email, password, firstName, lastName);
 
