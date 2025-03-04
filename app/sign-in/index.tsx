@@ -54,7 +54,7 @@ export default function SignInPage() {
     <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
       <View className="w-96 items-center">
         <Image
-          source={require("/assets/images/ICV-logo.png")}
+          source={require("/assets/images/icv-logo.png")}
           alt="Logo"
           className="w-24 h-24 mb-6"
         />

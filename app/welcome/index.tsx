@@ -22,7 +22,7 @@ export default function WelcomePage() {
         <Box className="h-full w-full items-center justify-center">
           <View className="w-96 max-md space-y-6 items-center mb-14">
             <Image
-              source={require("/assets/images/ICV-logo.png")}
+              source={require("/assets/images/icv-logo.png")}
               alt="Logo"
               className="w-32 h-32 mb-16"
             />
