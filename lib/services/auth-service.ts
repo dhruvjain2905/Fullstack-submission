@@ -9,10 +9,13 @@ export class AuthService {
         });
     }
 
-    async signUp(email: string, password: string) {
+    async signUp(email: string, password: string, firstName: string, lastName: string) {
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
+            options: {
+                data: { firstName, lastName }, // will be metadata
+            },
         });
         
         if (error) throw error;

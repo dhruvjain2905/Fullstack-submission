@@ -1,8 +1,8 @@
-import { Image, StyleSheet, Alert, View } from "react-native";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { Button, ButtonText } from "@/components/ui/button";
 import { useAuth } from "@/hooks/AuthContext";
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
+import { Alert, Image, StyleSheet, View } from "react-native";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -58,13 +58,10 @@ export default function HomeScreen() {
           variant="solid"
           action="positive"
           className="mt-4"
-          onPress={() =>
-            router.push(`/client/messaging/${clientCaseId}`)
-          }
+          onPress={() => router.push(`/client/messaging/${clientCaseId}`)}
         >
           <ButtonText>Client Messaging (Case ID: {clientCaseId})</ButtonText>
         </Button>
-
         {/* Case Manager Messaging Button */}
         <Button
           size="md"
@@ -79,6 +76,22 @@ export default function HomeScreen() {
             Case Manager Messaging (Case ID: {caseManagerCaseId})
           </ButtonText>
         </Button>
+
+        <Link href="../emergency-contacts" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Add Emergency Contacts</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/allclients" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager All Clients</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/allmessages" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager All Messages</ButtonText>
+          </Button>
+        </Link>
       </View>
     </ParallaxScrollView>
   );

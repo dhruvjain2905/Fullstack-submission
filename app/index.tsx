@@ -1,16 +1,19 @@
 import { useAuth } from "@/hooks/AuthContext";
 import { Redirect } from "expo-router";
+import { useState, useEffect } from "react";
+import { View } from "react-native";
 
 export default function HomePage() {
   const { user, isLoading } = useAuth();
+  const [mounted, setMounted] = useState(false);
 
-  if (!isLoading) {
-    if (!user) {
-      return <Redirect href="/sign-in" />;
-    } else {
-      return <Redirect href="/inside" />;
-    }
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || isLoading) {
+    return <View />;
   }
 
-  return null;
+  return <Redirect href="/welcome" />;
 }
