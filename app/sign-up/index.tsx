@@ -34,7 +34,7 @@ const SignUp: React.FC = () => {
       if (role === UserRole.CASE_MANAGER) {
         const result = await authService.isCaseManagerWhitelisted(email);
         if (!result.isWhitelisted) {
-          Alert.alert("Error", result.error || "You are not approved as a case manager");
+          router.push("../sign-up/approval-request");
           return;
         }
       }
@@ -122,18 +122,34 @@ const SignUp: React.FC = () => {
             <Button 
               onPress={() => setRole(UserRole.CLIENT)}
               variant="outline"
-              className={`border-2 ${role === UserRole.CLIENT ? "bg-green-500 border-green-500" : "bg-white border-black"}`}
+              className={`border-2 ${
+                role === UserRole.CLIENT 
+                  ? "bg-green-500 border-green-500" 
+                  : "bg-white border-black"
+              }`}
             >
-              <ButtonText className={role === UserRole.CLIENT ? "text-white" : "text-black"}>
+              <ButtonText className={
+                role === UserRole.CLIENT 
+                  ? "text-white" 
+                  : "text-black"
+              }>
                 Client
               </ButtonText>
             </Button>
             <Button 
               onPress={() => setRole(UserRole.CASE_MANAGER)}
               variant="outline"
-              className={`border-2 ${role === UserRole.CASE_MANAGER ? "bg-green-500 border-green-500" : "bg-white border-black"}`}
+              className={`border-2 ${
+                role === UserRole.CASE_MANAGER 
+                  ? "bg-green-500 border-green-500" 
+                  : "bg-white border-black"
+              }`}
             >
-              <ButtonText className={role === UserRole.CASE_MANAGER ? "text-white" : "text-black"}>
+              <ButtonText className={
+                role === UserRole.CASE_MANAGER 
+                  ? "text-white" 
+                  : "text-black"
+              }>
                 Case Manager
               </ButtonText>
             </Button>
