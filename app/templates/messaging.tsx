@@ -5,6 +5,7 @@ import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
 import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
+import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
@@ -24,6 +25,10 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const [inputText, setInputText] = useState("");
   const [initials, setInitials] = useState("");
 
+  const handleNewMessage = (payload: any) => {
+    setMessages((prevMessages) => [...prevMessages, { ...payload.new }]);
+  };
+
   useEffect(() => {
     const fetchInitials = async () => {
       try {
@@ -32,12 +37,40 @@ export default function Messaging({ recipientId }: MessagingProps) {
           userData.first_name.charAt(0) + userData.last_name.charAt(0)
         );
       } catch (error) {
-        console.error("Error fetching user data:", error);
+        console.error("Error fetching initials:", error);
         setInitials("--");
       }
     };
 
+    // subscribe to realtime supabase updates on messages table
+    const channel = supabase
+      .channel("messages")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `sender_user_id=eq.${user.id}`,
+        },
+        handleNewMessage
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `recipient_user_id=eq.${user.id}`,
+        },
+        handleNewMessage
+      )
+      .subscribe();
+
     fetchInitials();
+    return () => {
+      channel.unsubscribe();
+    };
   }, [user.id]);
 
   const handleSendMessage = async () => {
@@ -50,8 +83,6 @@ export default function Messaging({ recipientId }: MessagingProps) {
     };
     messageService.sendMessage(newMessage);
 
-    // TODO: update ui to get message from server
-    setMessages([...messages, { id: messages.length + 1, ...newMessage }]); // add id for keying
     setInputText("");
   };
 
