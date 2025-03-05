@@ -1,13 +1,8 @@
-import { Alert, Image, StyleSheet } from "react-native";
-
-import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-
 import { Button, ButtonText } from "@/components/ui/button";
 import { useAuth } from "@/hooks/AuthContext";
 import { Link, useRouter } from "expo-router";
+import { Alert, Image, StyleSheet, View } from "react-native";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -21,6 +16,10 @@ export default function HomeScreen() {
     }
   };
 
+  // Simulating dynamic case IDs for demonstration
+  const clientCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
+  const caseManagerCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
@@ -31,49 +30,96 @@ export default function HomeScreen() {
         />
       }
     >
-      <Button
-        size="md"
-        variant="solid"
-        action="negative"
-        onPress={handleSignOut}
-        className="mt-4"
-      >
-        <ButtonText>Sign Out</ButtonText>
-      </Button>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <Link href="/client/incident" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Report new Incident</ButtonText>
+      <View>
+        {/* Sign Out Button */}
+        <Button
+          size="md"
+          variant="solid"
+          action="negative"
+          onPress={handleSignOut}
+          className="mt-4"
+        >
+          <ButtonText>Sign Out</ButtonText>
         </Button>
-      </Link>
-      <Link href="/client/caselist" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Client Case List</ButtonText>
+
+        {/* Report New Incident Link */}
+        <Button
+          size="md"
+          variant="solid"
+          action="positive"
+          onPress={() => router.push("/client/incident")}
+        >
+          <ButtonText>Report New Incident</ButtonText>
         </Button>
-      </Link>
-      <Link href="/case-manager/caselist" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Case Manager Case List</ButtonText>
+
+        <Link href="/client/saved" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Saved Resources</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/caselist" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager Case List</ButtonText>
+          </Button>
+        </Link>
+
+        {/* Client Messaging Button */}
+        <Button
+          size="md"
+          variant="solid"
+          action="positive"
+          className="mt-4"
+          onPress={() => router.push(`/client/messaging/${clientCaseId}`)}
+        >
+          <ButtonText>Client Messaging (Case ID: {clientCaseId})</ButtonText>
         </Button>
-      </Link>
-      <Link href="../emergency-contacts" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Add Emergency Contacts</ButtonText>
+        {/* Case Manager Messaging Button */}
+        <Button
+          size="md"
+          variant="solid"
+          action="positive"
+          className="mt-4"
+          onPress={() =>
+            router.push(`/case-manager/messaging/${caseManagerCaseId}`)
+          }
+        >
+          <ButtonText>
+            Case Manager Messaging (Case ID: {caseManagerCaseId})
+          </ButtonText>
         </Button>
-      </Link>
-      <Link href="/case-manager/allclients" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Case Manager All Clients</ButtonText>
-        </Button>
-      </Link>
-      <Link href="/case-manager/allmessages" asChild>
-        <Button size="md" variant="solid" action="positive">
-          <ButtonText>Case Manager All Messages</ButtonText>
-        </Button>
-      </Link>
+
+        <Link href="/case-manager/allclients" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager All Clients</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/allmessages" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager All Messages</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/client/chat" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Client Chat</ButtonText>
+          </Button>
+        </Link>
+
+        <Link href="../emergency-contacts" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Add Emergency Contacts</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/allclients" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager All Clients</ButtonText>
+          </Button>
+        </Link>
+        <Link href="/case-manager/allmessages" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Case Manager All Messages</ButtonText>
+          </Button>
+        </Link>
+      </View>
     </ParallaxScrollView>
   );
 }
@@ -83,10 +129,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
   },
   reactLogo: {
     height: 178,

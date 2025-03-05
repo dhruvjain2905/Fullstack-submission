@@ -1,16 +1,16 @@
+import { ThemedView } from "@/components/ThemedView";
+import { supabase } from "@/lib/supabase";
+import { EmergencyContact } from "@/lib/types/emergencyContact";
 import React, { useState } from "react";
 import {
-  View,
+  Image,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
-  StyleSheet,
-  ScrollView,
-  Image,
   TouchableOpacity,
+  View,
 } from "react-native";
-import { ThemedView } from "@/components/ThemedView";
-import { EmergencyContact } from "@/lib/types/emergencyContact";
-import { supabase } from "@/lib/supabase";
 
 export default function EmergencyContactsPage() {
   const [contacts, setContacts] = useState<EmergencyContact[]>([
