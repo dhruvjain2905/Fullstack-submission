@@ -73,9 +73,30 @@ export class AuthService {
     }
 
     async updatePassword(password: string) {
-        const { data, error } = await supabase.auth.updateUser({ password: new_password );
+        const { data, error } = await supabase.auth.updateUser({ password: new_password });
         if (error) throw error;  
         return data
     }
     */
+
+    async isCaseManagerWhitelisted(email: string): Promise<{ isWhitelisted: boolean; error?: string }> {
+        const { data, error } = await supabase
+            .from('case_manager_whitelist')
+            .select('email')
+            .eq('email', email)
+            .single();
+        
+        console.log('Whitelist check response:', { data, error });
+        
+        if (error) {
+            if (error.code === 'PGRST116') {
+                console.log('No whitelist entry found for email:', email);
+                return { isWhitelisted: false, error: "Email not found in case manager whitelist" };
+            }
+            console.log('Whitelist check error:', error);
+            return { isWhitelisted: false, error: `Failed to check case manager whitelist: ${error.message}` };
+        }
+        
+        return { isWhitelisted: !!data };
+    }
 }

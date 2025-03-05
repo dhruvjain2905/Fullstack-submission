@@ -16,6 +16,7 @@ const SignUp: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState<UserRole>(UserRole.CLIENT);
 
   const userService = new UserService();
 
@@ -29,11 +30,21 @@ const SignUp: React.FC = () => {
     }
 
     try {
+      // Check whitelist if role is case manager
+      if (role === UserRole.CASE_MANAGER) {
+        const result = await authService.isCaseManagerWhitelisted(email);
+        if (!result.isWhitelisted) {
+          Alert.alert("Error", result.error || "You are not approved as a case manager");
+          return;
+        }
+      }
+
+      // Proceed with signup if whitelisted or client
       await authService.signUp(email, password, firstName, lastName);
 
       await userService.createUser({
         email,
-        role: UserRole.CLIENT,
+        role,
         first_name: firstName,
         last_name: lastName,
       });
@@ -104,6 +115,29 @@ const SignUp: React.FC = () => {
             onChangeText={setConfirmPassword}
             secureTextEntry
           />
+        </Box>
+        <Box className="inputContainer">
+          <Text>Choose your role:</Text>
+          <Box className="flex-row space-x-4">
+            <Button 
+              onPress={() => setRole(UserRole.CLIENT)}
+              variant="outline"
+              className={`border-2 ${role === UserRole.CLIENT ? "bg-green-500 border-green-500" : "bg-white border-black"}`}
+            >
+              <ButtonText className={role === UserRole.CLIENT ? "text-white" : "text-black"}>
+                Client
+              </ButtonText>
+            </Button>
+            <Button 
+              onPress={() => setRole(UserRole.CASE_MANAGER)}
+              variant="outline"
+              className={`border-2 ${role === UserRole.CASE_MANAGER ? "bg-green-500 border-green-500" : "bg-white border-black"}`}
+            >
+              <ButtonText className={role === UserRole.CASE_MANAGER ? "text-white" : "text-black"}>
+                Case Manager
+              </ButtonText>
+            </Button>
+          </Box>
         </Box>
         <Button onPress={handleSubmit}>
           <ButtonText>Sign Up</ButtonText>
