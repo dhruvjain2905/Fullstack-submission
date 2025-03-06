@@ -1,5 +1,6 @@
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
@@ -26,6 +27,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const [messages, setMessages] = useState<any[]>([]);
   const [inputText, setInputText] = useState("");
   const [initials, setInitials] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleNewMessage = (payload: any) => {
     setMessages((prevMessages) => [...prevMessages, { ...payload.new }]);
@@ -43,22 +45,28 @@ export default function Messaging({ recipientId }: MessagingProps) {
   }, [messages]);
 
   useEffect(() => {
-    const fetchMessages = async () => {
-      const messages = await messageService.getAllMessages(user.id);
-      if (messages) {
-        setMessages(messages);
-      }
-    };
-
-    const fetchInitials = async () => {
+    const fetchData = async () => {
+      setIsLoading(true);
       try {
-        const userData = await userService.getUserById(recipientId);
-        setInitials(
-          userData.first_name.charAt(0) + userData.last_name.charAt(0)
-        );
+        const [messagesData, userData] = await Promise.all([
+          messageService.getAllMessages(user.id),
+          userService.getUserById(recipientId),
+        ]);
+
+        if (messagesData) {
+          setMessages(messagesData);
+        }
+
+        if (userData) {
+          setInitials(
+            userData.first_name.charAt(0) + userData.last_name.charAt(0)
+          );
+        }
       } catch (error) {
-        console.error("Error fetching initials:", error);
+        console.error("Error fetching messages data:", error);
         setInitials("--");
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -87,8 +95,8 @@ export default function Messaging({ recipientId }: MessagingProps) {
       )
       .subscribe();
 
-    fetchInitials();
-    fetchMessages();
+    fetchData();
+
     return () => {
       channel.unsubscribe();
     };
@@ -125,7 +133,11 @@ export default function Messaging({ recipientId }: MessagingProps) {
         </Link>
       </Box>
 
-      {messages.length == 0 ? (
+      {isLoading ? (
+        <Box className="flex-1 justify-center items-center">
+          <Spinner />
+        </Box>
+      ) : messages.length == 0 ? (
         <Box className="flex-1">
           <Box className="flex flex-col items-center mt-44 gap-12 px-16">
             <Box className="w-28 h-28 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
@@ -142,7 +154,11 @@ export default function Messaging({ recipientId }: MessagingProps) {
         <ScrollView
           ref={scrollViewRef}
           className="flex-1 px-4"
-          contentContainerStyle={{ marginTop: 24, gap: 12 }}
+          contentContainerStyle={{
+            marginTop: 24,
+            paddingTop: 20,
+            gap: 12,
+          }}
           showsVerticalScrollIndicator={false}
         >
           {messages.map((message) => (
