@@ -10,7 +10,8 @@ import { CreateMessageDto } from "@/lib/types/message";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ScrollView } from "react-native";
 
 interface MessagingProps {
   recipientId: string;
@@ -20,6 +21,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const { user } = useAuth();
   const userService = new UserService();
   const messageService = new MessageService();
+  const scrollViewRef = useRef<ScrollView>(null);
 
   const [messages, setMessages] = useState<any[]>([]);
   const [inputText, setInputText] = useState("");
@@ -27,7 +29,18 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   const handleNewMessage = (payload: any) => {
     setMessages((prevMessages) => [...prevMessages, { ...payload.new }]);
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 100);
   };
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  }, [messages]);
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -96,7 +109,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   return (
     <Box className="h-full w-full flex flex-col justify-between">
-      <Box className="absolute top-0 left-0 w-full mt-16 px-7">
+      <Box className="w-full mt-16 px-7">
         <Link href="/inside" asChild>
           <Button
             variant="link"
@@ -126,22 +139,25 @@ export default function Messaging({ recipientId }: MessagingProps) {
           </Box>
         </Box>
       ) : (
-        <Box className="flex-1 p-6 pt-24">
-          <Box className="flex flex-col gap-3 pt-2">
-            {messages.map((message) => (
-              <Box
-                key={message.id}
-                className={`py-2 px-4 rounded-3xl max-w-[80%] ${
-                  message.sender_user_id === user.id
-                    ? "bg-blue-500 self-end rounded-br-none"
-                    : "bg-gray-700 self-start rounded-bl-none"
-                }`}
-              >
-                <Text className="text-white">{message.content}</Text>
-              </Box>
-            ))}
-          </Box>
-        </Box>
+        <ScrollView
+          ref={scrollViewRef}
+          className="flex-1 px-4"
+          contentContainerStyle={{ marginTop: 24, gap: 12 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {messages.map((message) => (
+            <Box
+              key={message.id}
+              className={`py-2 px-4 rounded-3xl max-w-[80%] ${
+                message.sender_user_id === user.id
+                  ? "bg-blue-500 self-end rounded-br-none"
+                  : "bg-gray-700 self-start rounded-bl-none"
+              }`}
+            >
+              <Text className="text-white">{message.content}</Text>
+            </Box>
+          ))}
+        </ScrollView>
       )}
 
       <Box className="px-6 pt-3 pb-12 flex flex-row gap-3 w-full">
