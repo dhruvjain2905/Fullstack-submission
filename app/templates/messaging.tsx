@@ -30,6 +30,13 @@ export default function Messaging({ recipientId }: MessagingProps) {
   };
 
   useEffect(() => {
+    const fetchMessages = async () => {
+      const messages = await messageService.getAllMessages(user.id);
+      if (messages) {
+        setMessages(messages);
+      }
+    };
+
     const fetchInitials = async () => {
       try {
         const userData = await userService.getUserById(recipientId);
@@ -68,6 +75,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
       .subscribe();
 
     fetchInitials();
+    fetchMessages();
     return () => {
       channel.unsubscribe();
     };
