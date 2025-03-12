@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useRouter } from "expo-router";
 
 interface AuthContextType {
   user: any;
@@ -24,7 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<any>(null);
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
-
+  const router = useRouter();
   useEffect(() => {
     const getInitialSession = async () => {
       const { data, error } = await supabase.auth.getSession();
@@ -32,20 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error(error);
       } else {
         setSession(data.session);
-        const userData = await supabase
-          .from('users')
-          .select('role')
-          .eq('id', data.session?.user?.id)
-          .single();
-        
-        if (data.session?.user) {
-          setUser({
-            ...data.session.user,
-            role: userData.data?.role
-          });
-        } else {
-          setUser(null);
-        }
+        setUser(data.session?.user ?? null);
       }
       setIsLoading(false);
     };
@@ -76,6 +64,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authListener.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (user) {
+        router.replace("/inside");
+      } else {
+        router.replace("/welcome");
+      }
+    }
+  }, [isLoading, user, router]);
 
   const signIn = async (email: string, password: string) => {
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({

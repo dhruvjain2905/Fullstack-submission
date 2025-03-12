@@ -2,7 +2,7 @@ import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { Button, ButtonText } from "@/components/ui/button";
 import { useAuth } from "@/hooks/AuthContext";
 import { Link, useRouter } from "expo-router";
-import { Alert, Image, StyleSheet, View } from "react-native";
+import { Alert, Image, StyleSheet, View, TouchableOpacity } from "react-native";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -16,9 +16,7 @@ export default function HomeScreen() {
     }
   };
 
-  // Simulating dynamic case IDs for demonstration
-  const clientCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
-  const caseManagerCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
+  const caseManagerId = "c3e4e348-e401-4736-a473-e2202ee2fe43";
 
   return (
     <ParallaxScrollView
@@ -42,16 +40,6 @@ export default function HomeScreen() {
           <ButtonText>Sign Out</ButtonText>
         </Button>
 
-        {/* Report New Incident Link */}
-        <Button
-          size="md"
-          variant="solid"
-          action="positive"
-          onPress={() => router.push("/client/incident")}
-        >
-          <ButtonText>Report New Incident</ButtonText>
-        </Button>
-
         <Link href="/client/saved" asChild>
           <Button size="md" variant="solid" action="positive">
             <ButtonText>Saved Resources</ButtonText>
@@ -69,9 +57,9 @@ export default function HomeScreen() {
           variant="solid"
           action="positive"
           className="mt-4"
-          onPress={() => router.push(`/client/messaging/${clientCaseId}`)}
+          onPress={() => router.push(`/client/messaging/${caseManagerId}`)}
         >
-          <ButtonText>Client Messaging (Case ID: {clientCaseId})</ButtonText>
+          <ButtonText>Client Messaging (User ID: {caseManagerId})</ButtonText>
         </Button>
         {/* Case Manager Messaging Button */}
         <Button
@@ -80,11 +68,11 @@ export default function HomeScreen() {
           action="positive"
           className="mt-4"
           onPress={() =>
-            router.push(`/case-manager/messaging/${caseManagerCaseId}`)
+            router.push(`/case-manager/messaging/${caseManagerId}`)
           }
         >
           <ButtonText>
-            Case Manager Messaging (Case ID: {caseManagerCaseId})
+            Case Manager Messaging (Case ID: {caseManagerId})
           </ButtonText>
         </Button>
 
@@ -98,12 +86,6 @@ export default function HomeScreen() {
             <ButtonText>Case Manager All Messages</ButtonText>
           </Button>
         </Link>
-        <Link href="/client/chat" asChild>
-          <Button size="md" variant="solid" action="positive">
-            <ButtonText>Client Chat</ButtonText>
-          </Button>
-        </Link>
-
         <Link href="../emergency-contacts" asChild>
           <Button size="md" variant="solid" action="positive">
             <ButtonText>Add Emergency Contacts</ButtonText>
@@ -120,6 +102,18 @@ export default function HomeScreen() {
           </Button>
         </Link>
       </View>
+
+      {/* Add the FAB */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => router.push("/client/incident")}
+      >
+        <Image 
+          source={require("@/assets/images/report-button.png")}
+          style={styles.fabImage}
+          resizeMode="contain"
+        />
+      </TouchableOpacity>
     </ParallaxScrollView>
   );
 }
@@ -137,4 +131,17 @@ const styles = StyleSheet.create({
     left: 0,
     position: "absolute",
   },
+  fab: {
+    position: 'absolute',
+    width: 64,
+    height: 64,
+    right: 20,
+    bottom: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fabImage: {
+    width: '100%',
+    height: '100%',
+  }
 });
