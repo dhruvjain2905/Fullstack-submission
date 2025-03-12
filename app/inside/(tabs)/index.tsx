@@ -16,9 +16,7 @@ export default function HomeScreen() {
     }
   };
 
-  // Simulating dynamic case IDs for demonstration
-  const clientCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
-  const caseManagerCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744"; // Replace with actual logic for fetching dynamic IDs
+  const caseManagerId = "c3e4e348-e401-4736-a473-e2202ee2fe43";
 
   return (
     <ParallaxScrollView
@@ -59,9 +57,9 @@ export default function HomeScreen() {
           variant="solid"
           action="positive"
           className="mt-4"
-          onPress={() => router.push(`/client/messaging/${clientCaseId}`)}
+          onPress={() => router.push(`/client/messaging/${caseManagerId}`)}
         >
-          <ButtonText>Client Messaging (Case ID: {clientCaseId})</ButtonText>
+          <ButtonText>Client Messaging (User ID: {caseManagerId})</ButtonText>
         </Button>
         {/* Case Manager Messaging Button */}
         <Button
@@ -70,11 +68,11 @@ export default function HomeScreen() {
           action="positive"
           className="mt-4"
           onPress={() =>
-            router.push(`/case-manager/messaging/${caseManagerCaseId}`)
+            router.push(`/case-manager/messaging/${caseManagerId}`)
           }
         >
           <ButtonText>
-            Case Manager Messaging (Case ID: {caseManagerCaseId})
+            Case Manager Messaging (Case ID: {caseManagerId})
           </ButtonText>
         </Button>
 
@@ -88,12 +86,6 @@ export default function HomeScreen() {
             <ButtonText>Case Manager All Messages</ButtonText>
           </Button>
         </Link>
-        <Link href="/client/chat" asChild>
-          <Button size="md" variant="solid" action="positive">
-            <ButtonText>Client Chat</ButtonText>
-          </Button>
-        </Link>
-
         <Link href="../emergency-contacts" asChild>
           <Button size="md" variant="solid" action="positive">
             <ButtonText>Add Emergency Contacts</ButtonText>

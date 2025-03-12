@@ -1,15 +1,18 @@
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
 import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
+import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ScrollView } from "react-native";
 
 interface MessagingProps {
   recipientId: string;
@@ -19,25 +22,84 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const { user } = useAuth();
   const userService = new UserService();
   const messageService = new MessageService();
+  const scrollViewRef = useRef<ScrollView>(null);
 
   const [messages, setMessages] = useState<any[]>([]);
   const [inputText, setInputText] = useState("");
   const [initials, setInitials] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  const handleNewMessage = (payload: any) => {
+    setMessages((prevMessages) => [...prevMessages, { ...payload.new }]);
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 100);
+  };
 
   useEffect(() => {
-    const fetchInitials = async () => {
+    if (messages.length > 0) {
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
       try {
-        const userData = await userService.getUserById(recipientId);
-        setInitials(
-          userData.first_name.charAt(0) + userData.last_name.charAt(0)
-        );
+        const [messagesData, userData] = await Promise.all([
+          messageService.getAllMessages(user.id),
+          userService.getUserById(recipientId),
+        ]);
+
+        if (messagesData) {
+          setMessages(messagesData);
+        }
+
+        if (userData) {
+          setInitials(
+            userData.first_name.charAt(0) + userData.last_name.charAt(0)
+          );
+        }
       } catch (error) {
-        console.error("Error fetching user data:", error);
+        console.error("Error fetching messages data:", error);
         setInitials("--");
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    fetchInitials();
+    // subscribe to realtime supabase updates on messages table
+    const channel = supabase
+      .channel("messages")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `sender_user_id=eq.${user.id}`,
+        },
+        handleNewMessage
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `recipient_user_id=eq.${user.id}`,
+        },
+        handleNewMessage
+      )
+      .subscribe();
+
+    fetchData();
+
+    return () => {
+      channel.unsubscribe();
+    };
   }, [user.id]);
 
   const handleSendMessage = async () => {
@@ -50,14 +112,12 @@ export default function Messaging({ recipientId }: MessagingProps) {
     };
     messageService.sendMessage(newMessage);
 
-    // TODO: update ui to get message from server
-    setMessages([...messages, { id: messages.length + 1, ...newMessage }]); // add id for keying
     setInputText("");
   };
 
   return (
     <Box className="h-full w-full flex flex-col justify-between">
-      <Box className="absolute top-0 left-0 w-full mt-16 px-7">
+      <Box className="w-full mt-16 px-7">
         <Link href="/inside" asChild>
           <Button
             variant="link"
@@ -73,7 +133,11 @@ export default function Messaging({ recipientId }: MessagingProps) {
         </Link>
       </Box>
 
-      {messages.length == 0 ? (
+      {isLoading ? (
+        <Box className="flex-1 justify-center items-center">
+          <Spinner />
+        </Box>
+      ) : messages.length == 0 ? (
         <Box className="flex-1">
           <Box className="flex flex-col items-center mt-44 gap-12 px-16">
             <Box className="w-28 h-28 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
@@ -87,22 +151,29 @@ export default function Messaging({ recipientId }: MessagingProps) {
           </Box>
         </Box>
       ) : (
-        <Box className="flex-1 p-6 pt-24">
-          <Box className="flex flex-col gap-3 pt-2">
-            {messages.map((message) => (
-              <Box
-                key={message.id}
-                className={`py-2 px-4 rounded-3xl max-w-[80%] ${
-                  message.sender_user_id === user.id
-                    ? "bg-blue-500 self-end rounded-br-none"
-                    : "bg-gray-700 self-start rounded-bl-none"
-                }`}
-              >
-                <Text className="text-white">{message.content}</Text>
-              </Box>
-            ))}
-          </Box>
-        </Box>
+        <ScrollView
+          ref={scrollViewRef}
+          className="flex-1 px-4"
+          contentContainerStyle={{
+            marginTop: 24,
+            paddingTop: 20,
+            gap: 12,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          {messages.map((message) => (
+            <Box
+              key={message.id}
+              className={`py-2 px-4 rounded-3xl max-w-[80%] ${
+                message.sender_user_id === user.id
+                  ? "bg-blue-500 self-end rounded-br-none"
+                  : "bg-gray-700 self-start rounded-bl-none"
+              }`}
+            >
+              <Text className="text-white">{message.content}</Text>
+            </Box>
+          ))}
+        </ScrollView>
       )}
 
       <Box className="px-6 pt-3 pb-12 flex flex-row gap-3 w-full">
