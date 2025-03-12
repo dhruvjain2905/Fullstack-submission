@@ -32,16 +32,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error(error);
       } else {
         setSession(data.session);
-        setUser(data.session?.user ?? null);
+        const userData = await supabase
+          .from('users')
+          .select('role')
+          .eq('id', data.session?.user?.id)
+          .single();
+        
+        if (data.session?.user) {
+          setUser({
+            ...data.session.user,
+            role: userData.data?.role
+          });
+        } else {
+          setUser(null);
+        }
       }
       setIsLoading(false);
     };
+
     getInitialSession();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      async (_event, session) => {
         setSession(session);
-        setUser(session?.user ?? null);
+        if (session?.user) {
+          const userData = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
+          
+          setUser({
+            ...session.user,
+            role: userData.data?.role
+          });
+        } else {
+          setUser(null);
+        }
       }
     );
 
@@ -51,11 +78,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    if (error) throw error;
+
+    if (authError) {
+      throw authError;
+    }
+
+    if (!authData?.user) {
+      throw new Error("No user data returned");
+    }
+
+    // Get the user's role
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', authData.user.id)
+      .single();
+
+    if (userError) {
+      throw userError;
+    }
+
+    const userWithRole = {
+      ...authData.user,
+      role: userData.role
+    };
+
+    setUser(userWithRole);
+    return userWithRole;
   };
 
   const signUp = async (email: string, password: string) => {

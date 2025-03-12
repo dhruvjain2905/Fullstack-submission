@@ -39,10 +39,14 @@ export default function SignInPage() {
       }
 
       //Attempt sign in
-      await signIn(email, password);
+      const user = await signIn(email, password);
+      
+      if (!user) {
+        throw new Error("Failed to sign in");
+      }
 
       //Redirect on success
-      router.replace("/inside");
+      router.replace("/home");
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to sign in");
     } finally {
