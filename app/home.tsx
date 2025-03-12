@@ -1,3 +1,4 @@
+import React from 'react';
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -18,10 +19,15 @@ export default function Home() {
   const clientCaseId = "019f68a5-3f34-4ced-97a9-42f7026ff744";
 
   useEffect(() => {
-    if (!user?.role) {
-      router.replace("/sign-in");
-      return;
-    }
+    const checkUser = async () => {
+      if (!user || !user.role) {
+        console.log('No user or role, redirecting to sign-in');
+        await router.replace("/sign-in");
+        return;
+      }
+    };
+
+    checkUser();
   }, [user]);
 
   const isClient = user?.role === UserRole.CLIENT;
@@ -66,25 +72,25 @@ export default function Home() {
         <>
           <ScrollView>
             <Box className="p-6">
-              <Text className="text-3xl text-white mb-2">Welcome back,</Text>
-              <Text className="text-2xl text-cyan-500 mb-8">{userName}</Text>
+              <Text className="text-4xl text-white mb-2">Welcome back,</Text>
+              <Text className="text-3xl text-cyan-500 mb-12">{userName}</Text>
 
-              <Text className="text-xl text-white mb-4">My Account</Text>
+              <Text className="text-2xl text-white mb-6">My Account</Text>
               
-              <View className="flex-row justify-between mb-8">
+              <View className="flex-row justify-between mb-12">
                 <TouchableOpacity 
-                  className="bg-neutral-800 rounded-xl p-6 items-center w-[32%]"
+                  className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
                   onPress={() => router.push("/profile")}
                 >
                   <Image 
                     source={require("@/assets/images/profile-icon.png")} 
-                    className="w-12 h-12 mb-2"
+                    className="w-12 h-12 mb-1"
                   />
-                  <Text className="text-white">Profile</Text>
+                  <Text className="text-white text-base">Profile</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
-                  className="bg-neutral-800 rounded-xl p-6 items-center w-[32%]"
+                  className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
                   onPress={() => {
                     const route = isClient ? "/client/messaging" : "/case-manager/messaging";
                     router.push(`${route}/${clientCaseId}`);
@@ -92,24 +98,24 @@ export default function Home() {
                 >
                   <Image 
                     source={require("@/assets/images/messages-icon.png")} 
-                    className="w-12 h-12 mb-2"
+                    className="w-12 h-12 mb-1"
                   />
-                  <Text className="text-white">Messages</Text>
+                  <Text className="text-white text-base" numberOfLines={1}>Messages</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
-                  className="bg-neutral-800 rounded-xl p-6 items-center w-[32%]"
+                  className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
                   onPress={() => router.push("/client/saved")}
                 >
                   <Image 
                     source={require("@/assets/images/resources-icon.png")} 
-                    className="w-12 h-12 mb-2"
+                    className="w-12 h-12 mb-1"
                   />
-                  <Text className="text-white">Resources</Text>
+                  <Text className="text-white text-base" numberOfLines={1}>Resources</Text>
                 </TouchableOpacity>
               </View>
 
-              <Text className="text-xl text-white mb-4">All Incidents</Text>
+              <Text className="text-2xl text-white mb-6">All Incidents</Text>
               
               {incidents.map((incident, index) => (
                 <IncidentGroup 

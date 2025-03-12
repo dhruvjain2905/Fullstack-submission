@@ -26,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+
   useEffect(() => {
     const getInitialSession = async () => {
       const { data, error } = await supabase.auth.getSession();
@@ -33,7 +34,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error(error);
       } else {
         setSession(data.session);
-        setUser(data.session?.user ?? null);
+        if (data.session?.user) {
+          const userData = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', data.session.user.id)
+            .single();
+          
+          setUser({
+            ...data.session.user,
+            role: userData.data?.role
+          });
+        }
       }
       setIsLoading(false);
     };
@@ -64,16 +76,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authListener.subscription.unsubscribe();
     };
   }, []);
-
-  useEffect(() => {
-    if (!isLoading) {
-      if (user) {
-        router.replace("/inside");
-      } else {
-        router.replace("/welcome");
-      }
-    }
-  }, [isLoading, user, router]);
 
   const signIn = async (email: string, password: string) => {
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
@@ -106,7 +108,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     setUser(userWithRole);
-    return userWithRole;
   };
 
   const signUp = async (email: string, password: string) => {
@@ -117,6 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    router.replace("/welcome");
   };
 
   return (
