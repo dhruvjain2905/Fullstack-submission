@@ -10,7 +10,6 @@ export default function CreatePage() {
   useEffect(() => {
     // Simulate a 5-second delay before navigating to the next page
     const timer = setTimeout(() => {
-      router.dismiss("/inside");
       router.push("/client/incident/view");
     }, 1000);
 

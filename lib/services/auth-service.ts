@@ -71,7 +71,7 @@ export class AuthService {
         if (error) throw error;
         return data
     }
-
+    
     async updatePassword(password: string) {
         const { data, error } = await supabase.auth.updateUser({ password: new_password );
         if (error) throw error;  
