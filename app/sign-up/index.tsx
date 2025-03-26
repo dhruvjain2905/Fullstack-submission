@@ -6,6 +6,7 @@ import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, SafeAreaView, TextInput, View } from "react-native";
+import { Link } from "expo-router";
 import { AuthService } from "../../lib/services/auth-service";
 const authService = new AuthService();
 
@@ -66,14 +67,13 @@ const SignUp: React.FC = () => {
   };
 
   return (
-    <SafeAreaView className="bg-neutral-900">
+    <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
       <View>
         <Text className="title">Let's Get Started</Text>
         <Box>
           <Box className="inputContainer">
             <Text>First Name:</Text>
             <TextInput
-              className="input text-white"
               value={firstName}
               onChangeText={setFirstName}
             />
@@ -81,7 +81,6 @@ const SignUp: React.FC = () => {
           <Box className="inputContainer">
             <Text>Last Name:</Text>
             <TextInput
-              className="input text-white"
               value={lastName}
               onChangeText={setLastName}
             />
@@ -91,7 +90,6 @@ const SignUp: React.FC = () => {
         <Box className="inputContainer">
           <Text>Email:</Text>
           <TextInput
-            className="input bg-white"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -101,7 +99,6 @@ const SignUp: React.FC = () => {
         <Box className="inputContainer">
           <Text>Password:</Text>
           <TextInput
-            className="input text-white"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -110,7 +107,6 @@ const SignUp: React.FC = () => {
         <Box className="inputContainer">
           <Text>Confirm Password:</Text>
           <TextInput
-            className="input text-white"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry
@@ -158,6 +154,12 @@ const SignUp: React.FC = () => {
         <Button onPress={handleSubmit}>
           <ButtonText>Sign Up</ButtonText>
         </Button>
+        <Text className="text-sm text-center pt-72">
+          Are you a case manager?{" "}
+          <Link href="/sign-in" className="underline">
+            Log in here
+          </Link>
+        </Text>
       </View>
     </SafeAreaView>
   );
