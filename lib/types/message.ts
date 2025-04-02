@@ -1,3 +1,5 @@
+// lib/types/message.ts
+
 export interface Message {
   id: string; // uuid
   case_id: string;
@@ -7,7 +9,7 @@ export interface Message {
 }
 
 export interface CreateMessageDto {
-  case_id: string;
-  user_id: string;
+  sender_user_id: string;
+  recipient_user_id: string;
   content: string;
 }

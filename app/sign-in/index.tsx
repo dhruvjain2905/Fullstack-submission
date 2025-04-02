@@ -101,7 +101,7 @@ export default function SignInPage() {
         </View>
 
         <Button
-          className="w-full h-16 bg-cyan-800 mb-4"
+          className="w-full h-16 bg-cyan-800 mb-4 rounded-xl"
           size="md"
           variant="solid"
           action="positive"

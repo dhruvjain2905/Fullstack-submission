@@ -1,11 +1,13 @@
-import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Input, InputField } from "@/components/ui/input";
+import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
 import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, SafeAreaView, TextInput, View } from "react-native";
+import { Link } from "expo-router";
 import { AuthService } from "../../lib/services/auth-service";
 const authService = new AuthService();
 
@@ -16,6 +18,7 @@ const SignUp: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState<UserRole>(UserRole.CLIENT);
 
   const userService = new UserService();
 
@@ -23,23 +26,27 @@ const SignUp: React.FC = () => {
     if (password !== confirmPassword) {
       Alert.alert("Error", "Passwords do not match");
       return;
-    } else if (password.length < 12) {
-      Alert.alert("Error", "Password must be at least 12 characters");
+    } else if (password.length < 8) {
+      Alert.alert("Error", "Password must be at least 8 characters");
       return;
     }
-    const regex = /(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])/;
-    if (!regex.test(password)) {
-      Alert.alert(
-        "password must contain at least one uppercase letter, one lowercase letter, and one digit"
-      );
-      return;
-    }
+
     try {
+      // Check whitelist if role is case manager
+      if (role === UserRole.CASE_MANAGER) {
+        const result = await authService.isCaseManagerWhitelisted(email);
+        if (!result.isWhitelisted) {
+          router.push("../sign-up/approval-request");
+          return;
+        }
+      }
+
+      // Proceed with signup if whitelisted or client
       await authService.signUp(email, password, firstName, lastName);
 
       await userService.createUser({
         email,
-        role: UserRole.CLIENT,
+        role,
         first_name: firstName,
         last_name: lastName,
       });
@@ -61,59 +68,148 @@ const SignUp: React.FC = () => {
   };
 
   return (
-    <SafeAreaView className="bg-neutral-900">
-      <View>
-        <Text className="title">Let's Get Started</Text>
-        <Box>
-          <Box className="inputContainer">
-            <Text>First Name:</Text>
-            <TextInput
-              className="input text-white"
+    <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
+      <View className="w-96 items-center">
+        <Image
+          source={require("/assets/images/icv-logo.png")}
+          alt="Logo"
+          className="w-24 h-24 mb-6"
+        />
+        <Text className="text-2xl font-bold text-white text-center mb-6">
+        Let's Get Started
+        </Text>
+        <View className="w-full mb-4 flex-row">
+        <View className="w-[48%]">
+          <Text className="font-medium text-white mb-2">First Name</Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl"
+          >
+            <InputField
+              className="text-neutral-500"
+              placeholder="First"
               value={firstName}
               onChangeText={setFirstName}
             />
-          </Box>
-          <Box className="inputContainer">
-            <Text>Last Name:</Text>
-            <TextInput
-              className="input text-white"
+          </Input>
+          </View>
+          <View className="w-[48%] ml-2">
+
+          <Text className="font-medium text-white mb-2">Last Name</Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl"
+          >
+            <InputField
+              className="text-neutral-500"
+              placeholder="Last"
               value={lastName}
               onChangeText={setLastName}
             />
-          </Box>
-        </Box>
+          </Input>
+          </View>       
+        </View>
 
-        <Box className="inputContainer">
-          <Text>Email:</Text>
-          <TextInput
-            className="input bg-white"
+        <View className="w-full mb-4">
+        <Text className="font-medium text-white mb-2">Email</Text>
+        <Input
+          size="md"
+          variant="outline focus:outline-none"
+          className="bg-black h-16 rounded-xl mb-4"
+        >
+          <InputField
+            className="text-neutral-500"
+            placeholder="example@gmail.com"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
+            autoComplete="email"
           />
-        </Box>
-        <Box className="inputContainer">
-          <Text>Password:</Text>
-          <TextInput
-            className="input text-white"
+        </Input>
+        
+        
+        <Text className="font-medium text-white mb-2">Create a Password</Text>
+        <Input
+          size="md"
+          variant="outline focus:outline-none"
+          className="bg-black h-16 rounded-xl mb-4"
+        >
+          <InputField
+            className="text-neutral-500"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
           />
-        </Box>
-        <Box className="inputContainer">
-          <Text>Confirm Password:</Text>
-          <TextInput
-            className="input text-white"
+        </Input>
+        
+        
+        <Text className="font-medium text-white mb-2">Confirm Password</Text>
+        <Input
+          size="md"
+          variant="outline focus:outline-none"
+          className="bg-black h-16 rounded-xl"
+        >
+          <InputField
+            className="text-neutral-500"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
-            secureTextEntry
           />
-        </Box>
-        <Button onPress={handleSubmit}>
+        </Input>
+        </View>
+        <View className="w-full mb-4">
+          <Text className="font-medium text-white mb-2">Choose Your Role</Text>
+          <View className="flex-row w-full mb-4">
+            <Button 
+              onPress={() => setRole(UserRole.CLIENT)}
+              variant="outline"
+              className={`border-2 w-[45%] mr-2 ml-3 rounded-md ${
+                role === UserRole.CLIENT 
+                  ? "bg-green-500 border-green-500" 
+                  : "bg-white border-black"
+              }`}
+            >
+              <ButtonText className={
+                role === UserRole.CLIENT 
+                  ? "text-white"  
+                  : "text-black"
+              }>
+                Client
+              </ButtonText>
+            </Button>
+            <Button 
+              onPress={() => setRole(UserRole.CASE_MANAGER)}
+              variant="outline"
+              className={`border-2 w-[45%] ml-2 rounded-md ${
+                role === UserRole.CASE_MANAGER 
+                  ? "bg-green-500 border-green-500" 
+                  : "bg-white border-black"
+              }`}
+            >
+              <ButtonText className={
+                role === UserRole.CASE_MANAGER 
+                  ? "text-white" 
+                  : "text-black"
+              }>
+                Case Manager
+              </ButtonText>
+            </Button>
+          </View>
+        </View>
+        <Button className="w-full h-16 bg-cyan-800 mb-4 rounded-xl"
+          size="md"
+          variant="solid"
+          action="positive"
+          onPress={handleSubmit}>
           <ButtonText>Sign Up</ButtonText>
         </Button>
+        <Text className="text-sm text-center">
+          Are you a case manager?{" "}
+          <Link href="/sign-in" className="underline">
+            Log in
+          </Link>
+        </Text>
       </View>
     </SafeAreaView>
   );

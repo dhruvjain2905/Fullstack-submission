@@ -31,7 +31,7 @@ export default function WelcomePage() {
             </Text>
 
             <Button
-              className="bg-cyan-700 mb-6 h-16 w-full"
+              className="bg-cyan-700 mb-6 h-16 w-full rounded-xl"
               size="xl"
               variant="solid"
               action="positive"
@@ -41,7 +41,7 @@ export default function WelcomePage() {
             </Button>
 
             <Button
-              className="bg-cyan-700 mb-6 h-16 w-full"
+              className="bg-cyan-700 mb-6 h-16 w-full rounded-xl"
               size="xl"
               variant="solid"
               action="positive"
