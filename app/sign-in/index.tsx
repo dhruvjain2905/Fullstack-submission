@@ -42,10 +42,10 @@ export default function SignInPage() {
       await signIn(email, password);
 
       // Wait a brief moment to ensure user data is set
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       //Redirect on success
-      router.replace("/home");
+      router.replace("/client/home");
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to sign in");
     } finally {

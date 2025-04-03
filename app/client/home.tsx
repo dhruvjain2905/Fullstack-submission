@@ -7,7 +7,7 @@ import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, ScrollView, TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import IncidentGroup from "../../components/IncidentGroup";
 
 export default function Home() {
@@ -69,6 +69,18 @@ export default function Home() {
       date: "January 3, 2025",
       tags: ["Need legal assistance", "Need transportation"],
     },
+    {
+      date: "January 3, 2025",
+      tags: ["Need legal assistance", "Need transportation"],
+    },
+    {
+      date: "January 3, 2025",
+      tags: ["Need legal assistance", "Need transportation"],
+    },
+    {
+      date: "January 3, 2025",
+      tags: ["Need legal assistance", "Need transportation"],
+    },
   ];
 
   const baseRoute = isClient ? "/client" : "/case-manager";
@@ -77,69 +89,67 @@ export default function Home() {
     <View className="bg-neutral-900 flex-1">
       {user?.role ? (
         <>
-          <ScrollView>
-            <SafeAreaView className="flex-1">
-              <Box className="p-6">
-                <Text className="text-4xl text-white mb-2">Welcome back,</Text>
-                <Text className="text-3xl text-cyan-500 mb-12">{userName}</Text>
+          <ScrollView contentInsetAdjustmentBehavior="automatic">
+            <Box className="p-6">
+              <Text className="text-4xl text-white mb-2">Welcome back,</Text>
+              <Text className="text-3xl text-cyan-500 mb-12">{userName}</Text>
 
-                <Text className="text-2xl text-white mb-6">My Account</Text>
+              <Text className="text-2xl text-white mb-6">My Account</Text>
 
-                <View className="flex-row justify-between mb-12">
-                  <TouchableOpacity
-                    className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                    onPress={() => router.push("/client/profile")}
-                  >
-                    <Image
-                      source={require("@/assets/images/profile-icon.png")}
-                      className="w-12 h-12 mb-1"
-                    />
-                    <Text className="text-white text-base">Profile</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                    onPress={() => {
-                      const route = isClient
-                        ? "/client/messaging"
-                        : "/case-manager/messaging";
-                      router.push(`${route}/${clientCaseId}`);
-                    }}
-                  >
-                    <Image
-                      source={require("@/assets/images/messages-icon.png")}
-                      className="w-12 h-12 mb-1"
-                    />
-                    <Text className="text-white text-base" numberOfLines={1}>
-                      Messages
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                    onPress={() => router.push("/client/saved")}
-                  >
-                    <Image
-                      source={require("@/assets/images/resources-icon.png")}
-                      className="w-12 h-12 mb-1"
-                    />
-                    <Text className="text-white text-base" numberOfLines={1}>
-                      Resources
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-
-                <Text className="text-2xl text-white mb-6">All Incidents</Text>
-
-                {incidents.map((incident, index) => (
-                  <IncidentGroup
-                    key={index}
-                    date={incident.date}
-                    tags={incident.tags}
+              <View className="flex-row justify-between mb-12">
+                <TouchableOpacity
+                  className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
+                  onPress={() => router.push("/client/profile")}
+                >
+                  <Image
+                    source={require("@/assets/images/profile-icon.png")}
+                    className="w-12 h-12 mb-1"
                   />
-                ))}
-              </Box>
-            </SafeAreaView>
+                  <Text className="text-white text-base">Profile</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
+                  onPress={() => {
+                    const route = isClient
+                      ? "/client/messaging"
+                      : "/case-manager/messaging";
+                    router.push(`${route}/${clientCaseId}`);
+                  }}
+                >
+                  <Image
+                    source={require("@/assets/images/messages-icon.png")}
+                    className="w-12 h-12 mb-1"
+                  />
+                  <Text className="text-white text-base" numberOfLines={1}>
+                    Messages
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
+                  onPress={() => router.push("/client/saved")}
+                >
+                  <Image
+                    source={require("@/assets/images/resources-icon.png")}
+                    className="w-12 h-12 mb-1"
+                  />
+                  <Text className="text-white text-base" numberOfLines={1}>
+                    Resources
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <Text className="text-2xl text-white mb-6">All Incidents</Text>
+
+              {incidents.map((incident, index) => (
+                <IncidentGroup
+                  key={index}
+                  date={incident.date}
+                  tags={incident.tags}
+                />
+              ))}
+            </Box>
           </ScrollView>
 
           {/* FAB - only show for clients */}
