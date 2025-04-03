@@ -52,7 +52,7 @@ const SignUp: React.FC = () => {
       });
 
       Alert.alert("Success", "Account created successfully");
-      router.replace("/inside");
+      router.replace("/home");
     } catch (error) {
       if (error instanceof Error) {
         Alert.alert("Error", error.message);

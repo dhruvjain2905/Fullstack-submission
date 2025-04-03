@@ -10,6 +10,7 @@ export default function CreatePage() {
   useEffect(() => {
     // Simulate a 5-second delay before navigating to the next page
     const timer = setTimeout(() => {
+      router.dismissTo("/client/home");
       router.push("/client/incident/view");
     }, 1000);
 
@@ -23,7 +24,7 @@ export default function CreatePage() {
         {/* Header */}
         <Box className="mb-8">
           <Text className="text-xl font-semibold mb-4">
-            Don’t worry, we can help.
+            Don't worry, we can help.
           </Text>
           <Text className="text-lg">Creating incident report</Text>
         </Box>

@@ -117,8 +117,8 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   return (
     <Box className="h-full w-full flex flex-col justify-between">
-      <Box className="w-full mt-16 px-7">
-        <Link href="/inside" asChild>
+      <Box className="absolute top-0 left-0 w-full mt-16 px-7">
+        <Link href="/home" asChild>
           <Button
             variant="link"
             action="primary"

@@ -8,7 +8,7 @@ export default function HomePage() {
     if (!user) {
       return <Redirect href="/welcome" />;
     } else {
-      return <Redirect href="/inside" />;
+      return <Redirect href="/client/home" />;
     }
   }
 
