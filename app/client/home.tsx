@@ -143,7 +143,9 @@ export default function Home() {
           </ScrollView>
 
           {/* FAB - only show for clients */}
-          {isClient && <ReportButton />}
+          {isClient && (
+            <ReportButton onClick={() => router.push("/client/incident")} />
+          )}
         </>
       ) : null}
     </View>
