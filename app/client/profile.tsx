@@ -16,7 +16,7 @@ interface MessagingProps {
 }
 
 export default function Messaging({ recipientId }: MessagingProps) {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
@@ -342,6 +342,16 @@ export default function Messaging({ recipientId }: MessagingProps) {
             <ButtonText className="text-white">
               {isLoading ? "Saving..." : "Save"}
             </ButtonText>
+          </Button>
+
+          <Button
+            action="negative"
+            size="sm"
+            onPress={() => {
+              signOut();
+            }}
+          >
+            <ButtonText className="text-white">Sign Out</ButtonText>
           </Button>
         </View>
       </SafeAreaView>
