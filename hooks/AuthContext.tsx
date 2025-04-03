@@ -26,29 +26,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+
   useEffect(() => {
     const getInitialSession = async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession();
-
-        if (error) {
-          console.error("Error getting session:", error);
-        } else {
-          setSession(data.session);
-          setUser(data.session?.user ?? null);
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error(error);
+      } else {
+        setSession(data.session);
+        if (data.session?.user) {
+          const userData = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', data.session.user.id)
+            .single();
+          
+          setUser({
+            ...data.session.user,
+            role: userData.data?.role
+          });
         }
-      } catch (error) {
-        console.error("Error in getInitialSession:", error);
-      } finally {
-        setIsLoading(false);
       }
+      setIsLoading(false);
     };
+
     getInitialSession();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         setSession(session);
-        setUser(session?.user ?? null);
+        if (session?.user) {
+          const userData = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
+          
+          setUser({
+            ...session.user,
+            role: userData.data?.role
+          });
+        } else {
+          setUser(null);
+        }
       }
     );
 
@@ -57,22 +77,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!isLoading) {
-      if (user) {
-        router.replace("/inside");
-      } else {
-        router.replace("/welcome");
-      }
-    }
-  }, [isLoading, user, router]);
-
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    if (error) throw error;
+
+    if (authError) {
+      throw authError;
+    }
+
+    if (!authData?.user) {
+      throw new Error("No user data returned");
+    }
+
+    // Get the user's role
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', authData.user.id)
+      .single();
+
+    if (userError) {
+      throw userError;
+    }
+
+    const userWithRole = {
+      ...authData.user,
+      role: userData.role
+    };
+
+    setUser(userWithRole);
   };
 
   const signUp = async (email: string, password: string) => {
@@ -83,6 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    router.replace("/welcome");
   };
 
   return (

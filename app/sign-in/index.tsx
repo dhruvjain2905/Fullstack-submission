@@ -41,8 +41,11 @@ export default function SignInPage() {
       //Attempt sign in
       await signIn(email, password);
 
+      // Wait a brief moment to ensure user data is set
+      await new Promise(resolve => setTimeout(resolve, 500));
+
       //Redirect on success
-      router.replace("/inside");
+      router.replace("/home");
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to sign in");
     } finally {
@@ -66,8 +69,8 @@ export default function SignInPage() {
           <Text className="font-medium text-white mb-2">Email</Text>
           <Input
             size="md"
-            variant="outline focus:outline-none"
-            className="bg-black h-16 rounded-xl"
+            variant="outline"
+            className="bg-black h-16 rounded-xl focus:outline-none"
           >
             <InputField
               className="text-neutral-500"
@@ -87,8 +90,8 @@ export default function SignInPage() {
           </Text>
           <Input
             size="md"
-            variant="outline focus:outline-none"
-            className="bg-black h-16 rounded-xl flex-row items-center"
+            variant="outline"
+            className="bg-black h-16 rounded-xl focus:outline-none"
           >
             <InputField
               value={password}
