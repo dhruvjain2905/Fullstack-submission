@@ -26,16 +26,12 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
-
   return (
     <GluestackUIProvider mode="dark">
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ThemeProvider value={DarkTheme}>
-            <RootNavigator />
+            {loaded && <RootNavigator />}
           </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>

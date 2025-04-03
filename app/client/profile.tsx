@@ -1,22 +1,15 @@
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
-import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
-import { CreateMessageDto } from "@/lib/types/message";
+import { supabase } from "@/lib/supabase";
 import { User } from "@/lib/types/user";
 import Entypo from "@expo/vector-icons/Entypo";
-import Feather from "@expo/vector-icons/Feather";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image } from "@/components/ui/image";
-import { Input, InputField } from "@/components/ui/input";
-import { useRouter } from "expo-router";
-import { Alert, SafeAreaView, View } from "react-native";
-import { ScrollView } from "react-native";
-import { supabase } from "@/lib/supabase";
+import { Alert, SafeAreaView, ScrollView, View } from "react-native";
 
 interface MessagingProps {
   recipientId: string;
@@ -34,13 +27,14 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const [hasEditedEmail, setHasEditedEmail] = useState(false);
   const [hasEditedPassword, setHasEditedPassword] = useState(false);
   const [hasEditedDateOfBirth, setHasEditedDateOfBirth] = useState(false);
-  const [hasEditedEmergencyContact, setHasEditedEmergencyContact] = useState(false);
+  const [hasEditedEmergencyContact, setHasEditedEmergencyContact] =
+    useState(false);
   const userService = new UserService();
 
   useEffect(() => {
     const fetchUserDetails = async () => {
       if (!user?.id) return;
-      
+
       try {
         const userDetails = await userService.getUserById(user.id);
         setCurrentUser(userDetails);
@@ -50,15 +44,15 @@ export default function Messaging({ recipientId }: MessagingProps) {
           const date = new Date(userDetails.date_of_birth);
           // Adjust for timezone offset
           date.setMinutes(date.getMinutes() + date.getTimezoneOffset());
-          const formattedDate = `${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}/${date.getFullYear()}`;
+          const formattedDate = `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/${date.getFullYear()}`;
           setDateOfBirth(formattedDate);
         }
         if (userDetails.emergency_contact) {
           setEmergencyContact(userDetails.emergency_contact.toString());
         }
       } catch (error) {
-        console.error('Error fetching user details:', error);
-        Alert.alert('Error', 'Failed to load user details');
+        console.error("Error fetching user details:", error);
+        Alert.alert("Error", "Failed to load user details");
       }
     };
 
@@ -95,7 +89,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
     const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
     if (!dateRegex.test(date)) return false;
 
-    const [month, day, year] = date.split('/').map(Number);
+    const [month, day, year] = date.split("/").map(Number);
     const dateObj = new Date(year, month - 1, day);
     return dateObj.getMonth() === month - 1 && dateObj.getDate() === day;
   };
@@ -103,7 +97,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const validateEmergencyContact = (contact: string) => {
     if (!contact) return true; // Allow empty contact
     const phoneRegex = /^\d{10}$/;
-    return phoneRegex.test(contact.replace(/\D/g, ''));
+    return phoneRegex.test(contact.replace(/\D/g, ""));
   };
 
   const handleSave = async () => {
@@ -136,14 +130,17 @@ export default function Messaging({ recipientId }: MessagingProps) {
       }
 
       // Validate emergency contact if it's been edited
-      if (hasEditedEmergencyContact && !validateEmergencyContact(emergencyContact)) {
+      if (
+        hasEditedEmergencyContact &&
+        !validateEmergencyContact(emergencyContact)
+      ) {
         throw new Error("Please enter a valid 10-digit phone number");
       }
 
       // Update email in auth if it's been edited
       if (hasEditedEmail) {
         const { error: updateEmailError } = await supabase.auth.updateUser({
-          email: email
+          email: email,
         });
 
         if (updateEmailError) throw updateEmailError;
@@ -152,7 +149,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
       // Update password in auth if it's been edited
       if (hasEditedPassword) {
         const { error: updatePasswordError } = await supabase.auth.updateUser({
-          password: password
+          password: password,
         });
 
         if (updatePasswordError) throw updatePasswordError;
@@ -161,36 +158,37 @@ export default function Messaging({ recipientId }: MessagingProps) {
       // Convert date of birth to ISO format if it exists
       let dateOfBirthISO = null;
       if (dateOfBirth) {
-        const [month, day, year] = dateOfBirth.split('/').map(Number);
+        const [month, day, year] = dateOfBirth.split("/").map(Number);
         dateOfBirthISO = new Date(year, month - 1, day).toISOString();
       }
 
       // Update user in database
       const updateData: any = {};
-      
+
       if (hasEditedEmail) updateData.email = email;
       if (hasEditedDateOfBirth) updateData.date_of_birth = dateOfBirthISO;
-      if (hasEditedEmergencyContact) updateData.emergency_contact = emergencyContact || null;
+      if (hasEditedEmergencyContact)
+        updateData.emergency_contact = emergencyContact || null;
 
       // Only update if there are changes
       if (Object.keys(updateData).length > 0) {
         const { error: updateUserError } = await supabase
-          .from('users')
+          .from("users")
           .update(updateData)
-          .eq('id', user?.id);
+          .eq("id", user?.id);
 
         if (updateUserError) throw updateUserError;
       }
 
-      Alert.alert('Success', 'Profile updated successfully', [
+      Alert.alert("Success", "Profile updated successfully", [
         {
-          text: 'OK',
-          onPress: () => router.back()
-        }
+          text: "OK",
+          onPress: () => router.back(),
+        },
       ]);
-      setPassword(''); // Clear password field after successful update
+      setPassword(""); // Clear password field after successful update
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to update profile');
+      Alert.alert("Error", error.message || "Failed to update profile");
     } finally {
       setIsLoading(false);
     }
@@ -222,14 +220,18 @@ export default function Messaging({ recipientId }: MessagingProps) {
         <Box className="flex flex-col mt-12 items-center">
           <Box className="w-24 h-24 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
             <Text className="text-4xl text-white">
-              {currentUser ? getInitials(currentUser.first_name, currentUser.last_name) : 'CN'}
+              {currentUser
+                ? getInitials(currentUser.first_name, currentUser.last_name)
+                : "CN"}
             </Text>
           </Box>
           <Text className="text-white text-center text-2xl mt-6">
-            {currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : 'Loading...'}
+            {currentUser
+              ? `${currentUser.first_name} ${currentUser.last_name}`
+              : "Loading..."}
           </Text>
           <Text className="text-white text-center text-md mt-1">
-            {currentUser?.role?.toLowerCase() || 'Client'}
+            {currentUser?.role?.toLowerCase() || "Client"}
           </Text>
         </Box>
 
@@ -247,7 +249,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
-                value={hasEditedEmail ? email : currentUser?.email || ''}
+                value={hasEditedEmail ? email : currentUser?.email || ""}
                 onChangeText={handleEmailChange}
               />
             </Input>
@@ -274,9 +276,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
           </View>
 
           <View className="w-11/12 mb-4 relative">
-            <Text className="font-small text-white mb-2">
-              Date of Birth
-            </Text>
+            <Text className="font-small text-white mb-2">Date of Birth</Text>
             <Input
               size="md"
               variant="outline"
@@ -286,11 +286,23 @@ export default function Messaging({ recipientId }: MessagingProps) {
                 placeholder="MM/DD/YYYY"
                 keyboardType="numeric"
                 autoCapitalize="none"
-                value={hasEditedDateOfBirth ? dateOfBirth : currentUser?.date_of_birth ? (() => {
-                  const date = new Date(currentUser.date_of_birth);
-                  date.setMinutes(date.getMinutes() + date.getTimezoneOffset());
-                  return date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-                })() : ''}
+                value={
+                  hasEditedDateOfBirth
+                    ? dateOfBirth
+                    : currentUser?.date_of_birth
+                      ? (() => {
+                          const date = new Date(currentUser.date_of_birth);
+                          date.setMinutes(
+                            date.getMinutes() + date.getTimezoneOffset()
+                          );
+                          return date.toLocaleDateString("en-US", {
+                            month: "2-digit",
+                            day: "2-digit",
+                            year: "numeric",
+                          });
+                        })()
+                      : ""
+                }
                 onChangeText={handleDateOfBirthChange}
               />
             </Input>
@@ -309,7 +321,11 @@ export default function Messaging({ recipientId }: MessagingProps) {
                 placeholder="XXXXXXXX"
                 keyboardType="phone-pad"
                 autoCapitalize="none"
-                value={hasEditedEmergencyContact ? emergencyContact : currentUser?.emergency_contact?.toString() || ''}
+                value={
+                  hasEditedEmergencyContact
+                    ? emergencyContact
+                    : currentUser?.emergency_contact?.toString() || ""
+                }
                 onChangeText={handleEmergencyContactChange}
               />
             </Input>

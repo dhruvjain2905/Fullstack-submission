@@ -88,7 +88,7 @@ export default function Home() {
                 <View className="flex-row justify-between mb-12">
                   <TouchableOpacity
                     className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                    onPress={() => router.push("/profile")}
+                    onPress={() => router.push("/client/profile")}
                   >
                     <Image
                       source={require("@/assets/images/profile-icon.png")}
