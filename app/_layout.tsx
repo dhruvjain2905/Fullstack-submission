@@ -31,15 +31,15 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
+    <GluestackUIProvider mode="dark">
       <QueryClientProvider client={queryClient}>
-        <GluestackUIProvider mode="dark">
+        <AuthProvider>
           <ThemeProvider value={DarkTheme}>
             <RootNavigator />
           </ThemeProvider>
-        </GluestackUIProvider>
+        </AuthProvider>
       </QueryClientProvider>
-    </AuthProvider>
+    </GluestackUIProvider>
   );
 }
 
