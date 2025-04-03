@@ -13,6 +13,8 @@ export interface User extends TimestampFields {
   email: string;
   first_name: string;
   last_name: string;
+  date_of_birth?: string; // ISO date string
+  emergency_contact?: string; // Phone number
 }
 
 export interface UserWithRelations extends User {

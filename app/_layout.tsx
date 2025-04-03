@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 
 import { Stack } from "expo-router";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -26,20 +27,18 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
-
   return (
-    <GluestackUIProvider mode="dark">
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <ThemeProvider value={DarkTheme}>
-            <RootNavigator />
-          </ThemeProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </GluestackUIProvider>
+    <SafeAreaProvider>
+      <GluestackUIProvider mode="dark">
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <ThemeProvider value={DarkTheme}>
+              {loaded && <RootNavigator />}
+            </ThemeProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </GluestackUIProvider>
+    </SafeAreaProvider>
   );
 }
 

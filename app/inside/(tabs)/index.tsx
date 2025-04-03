@@ -2,7 +2,7 @@ import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { Button, ButtonText } from "@/components/ui/button";
 import { useAuth } from "@/hooks/AuthContext";
 import { Link, useRouter } from "expo-router";
-import { Alert, Image, StyleSheet, View, TouchableOpacity } from "react-native";
+import { Alert, Image, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
@@ -101,6 +101,12 @@ export default function HomeScreen() {
             <ButtonText>Case Manager All Messages</ButtonText>
           </Button>
         </Link>
+
+        <Link href="/client/updateprofile" asChild>
+          <Button size="md" variant="solid" action="positive">
+            <ButtonText>Client Update Profile</ButtonText>
+          </Button>
+        </Link>
       </View>
 
       {/* Add the FAB */}
@@ -108,7 +114,7 @@ export default function HomeScreen() {
         style={styles.fab}
         onPress={() => router.push("/client/incident")}
       >
-        <Image 
+        <Image
           source={require("@/assets/images/report-button.png")}
           style={styles.fabImage}
           resizeMode="contain"
@@ -132,16 +138,16 @@ const styles = StyleSheet.create({
     position: "absolute",
   },
   fab: {
-    position: 'absolute',
+    position: "absolute",
     width: 64,
     height: 64,
     right: 20,
     bottom: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   fabImage: {
-    width: '100%',
-    height: '100%',
-  }
+    width: "100%",
+    height: "100%",
+  },
 });
