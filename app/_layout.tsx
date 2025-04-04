@@ -55,7 +55,7 @@ function RootNavigator() {
       <Stack.Screen name="welcome/index" />
       <Stack.Screen name="sign-in/index" />
       <Stack.Screen name="sign-up/index" />
-      <Stack.Screen name="inside" />
+      <Stack.Screen name="client/home" />
     </Stack>
   );
 }
