@@ -28,8 +28,8 @@ export default function RootLayout() {
   }, [loaded]);
 
   return (
-    <SafeAreaProvider>
-      <GluestackUIProvider mode="dark">
+    <GluestackUIProvider mode="dark">
+      <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <ThemeProvider value={DarkTheme}>
@@ -37,8 +37,8 @@ export default function RootLayout() {
             </ThemeProvider>
           </AuthProvider>
         </QueryClientProvider>
-      </GluestackUIProvider>
-    </SafeAreaProvider>
+      </SafeAreaProvider>
+    </GluestackUIProvider>
   );
 }
 
