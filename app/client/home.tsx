@@ -111,10 +111,9 @@ export default function Home() {
                 <TouchableOpacity
                   className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
                   onPress={() => {
-                    const route = isClient
-                      ? "/client/messaging"
-                      : "/case-manager/messaging";
-                    router.push(`${route}/${clientCaseId}`);
+                    router.push(
+                      isClient ? "/client/messaging" : "/case-manager/messaging"
+                    );
                   }}
                 >
                   <Image
