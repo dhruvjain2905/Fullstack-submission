@@ -106,8 +106,11 @@ export default function SignInPage() {
         <Button
           className="w-full h-16 bg-cyan-800 mb-4 rounded-xl"
           size="md"
-          variant="solid"
           action="positive"
+          variant="gradient"
+          gradientColors={['#2D6A88', '#607D94']}
+          gradientStart={[0, 0]}
+          gradientEnd={[1, 0]}
           onPress={handleSignIn}
         >
           <ButtonText className="text-white">

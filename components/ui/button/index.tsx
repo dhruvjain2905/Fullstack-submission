@@ -19,6 +19,7 @@ import {
   Platform,
 } from 'react-native';
 import type { VariantProps } from '@gluestack-ui/nativewind-utils';
+import { LinearGradient } from '../linear-gradient';
 
 const SCOPE = 'BUTTON';
 const ButtonWrapper = React.forwardRef<
@@ -138,6 +139,7 @@ const buttonStyle = tva({
       outline:
         'bg-transparent border data-[hover=true]:bg-background-50 data-[active=true]:bg-transparent',
       solid: '',
+      gradient: 'bg-transparent',
     },
 
     size: {
@@ -196,6 +198,30 @@ const buttonStyle = tva({
       variant: 'outline',
       class:
         'bg-transparent data-[hover=true]:bg-background-50 data-[active=true]:bg-transparent',
+    },
+    {
+      action: 'primary',
+      variant: 'gradient',
+      class:
+        'bg-transparent data-[hover=true]:bg-transparent data-[active=true]:bg-transparent',
+    },
+    {
+      action: 'secondary',
+      variant: 'gradient',
+      class:
+        'bg-transparent data-[hover=true]:bg-transparent data-[active=true]:bg-transparent',
+    },
+    {
+      action: 'positive',
+      variant: 'gradient',
+      class:
+        'bg-transparent data-[hover=true]:bg-transparent data-[active=true]:bg-transparent',
+    },
+    {
+      action: 'negative',
+      variant: 'gradient',
+      class:
+        'bg-transparent data-[hover=true]:bg-transparent data-[active=true]:bg-transparent',
     },
   ],
 });
@@ -358,16 +384,58 @@ type IButtonProps = Omit<
   React.ComponentPropsWithoutRef<typeof UIButton>,
   'context'
 > &
-  VariantProps<typeof buttonStyle> & { className?: string };
+  VariantProps<typeof buttonStyle> & { 
+    className?: string;
+    gradientColors?: string[];
+    gradientStart?: [number, number];
+    gradientEnd?: [number, number];
+  };
 
 const Button = React.forwardRef<
   React.ElementRef<typeof UIButton>,
   IButtonProps
 >(
   (
-    { className, variant = 'solid', size = 'md', action = 'primary', ...props },
+    { 
+      className, 
+      variant = 'solid', 
+      size = 'md', 
+      action = 'primary', 
+      gradientColors,
+      gradientStart = [0, 0],
+      gradientEnd = [1, 1],
+      ...props 
+    },
     ref
   ) => {
+    if (variant === 'gradient') {
+      const defaultColors = {
+        primary: ['#4F46E5', '#7C3AED'],
+        secondary: ['#6B7280', '#4B5563'],
+        positive: ['#10B981', '#059669'],
+        negative: ['#EF4444', '#DC2626'],
+        default: ['#E5E7EB', '#D1D5DB'],
+      };
+      
+      const colors = gradientColors || defaultColors[action];
+      
+      return (
+        <LinearGradient
+          colors={colors}
+          start={gradientStart}
+          end={gradientEnd}
+          className={buttonStyle({ variant, size, action, class: className })}
+        >
+          <UIButton
+            ref={ref}
+            {...props}
+            className="flex-row items-center justify-center w-full h-full"
+            context={{ variant, size, action }}
+          />
+        </LinearGradient>
+      );
+    }
+    
     return (
       <UIButton
         ref={ref}
