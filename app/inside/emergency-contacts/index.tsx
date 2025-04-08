@@ -1,15 +1,9 @@
 import { ThemedView } from "@/components/ThemedView";
+import { Button, ButtonText } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { EmergencyContact } from "@/lib/types/emergencyContact";
 import React, { useState } from "react";
-import {
-  Image,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { Button, ButtonText } from "@/components/ui/button";
+import { Image, ScrollView, Text, TextInput, View } from "react-native";
 
 export default function EmergencyContactsPage() {
   const [contacts, setContacts] = useState<EmergencyContact[]>([
@@ -82,9 +76,7 @@ export default function EmergencyContactsPage() {
               value={contact.name}
               onChangeText={(text) => handleChange(index, "name", text)}
             />
-            <Text className="text-white mb-2 text-base">
-              Email
-            </Text>
+            <Text className="text-white mb-2 text-base">Email</Text>
             <TextInput
               className="h-[50px] bg-black rounded border-transparent px-2.5 mb-2.5 text-white"
               placeholder="example@gmail.com"
@@ -92,9 +84,7 @@ export default function EmergencyContactsPage() {
               value={contact.email}
               onChangeText={(text) => handleChange(index, "email", text)}
             />
-            <Text className="text-white mb-2 text-base">
-              Relationship
-            </Text>
+            <Text className="text-white mb-2 text-base">Relationship</Text>
             <TextInput
               className="h-[50px] bg-black rounded border-transparent px-2.5 mb-2.5 text-white"
               placeholder=""
@@ -113,14 +103,7 @@ export default function EmergencyContactsPage() {
             + Add another contact
           </ButtonText>
         </Button>
-        <Button
-          className="w-full h-12"
-          variant="gradient"
-          gradientColors={['#2D6A88', '#607D94']}
-          gradientStart={[0, 0]}
-          gradientEnd={[1, 0]}
-          onPress={handleDone}
-        >
+        <Button className="w-full h-12" onPress={handleDone}>
           <ButtonText className="text-white">Done</ButtonText>
         </Button>
       </ScrollView>

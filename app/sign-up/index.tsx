@@ -1,13 +1,12 @@
 import { Button, ButtonText } from "@/components/ui/button";
-import { Input, InputField } from "@/components/ui/input";
 import { Image } from "@/components/ui/image";
+import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Alert, SafeAreaView, TextInput, View } from "react-native";
-import { Link } from "expo-router";
+import { Alert, SafeAreaView, View } from "react-native";
 import { AuthService } from "../../lib/services/auth-service";
 const authService = new AuthService();
 
@@ -76,135 +75,130 @@ const SignUp: React.FC = () => {
           className="w-24 h-24 mb-6"
         />
         <Text className="text-2xl font-bold text-white text-center mb-6">
-        Let's Get Started
+          Let's Get Started
         </Text>
         <View className="w-full mb-4 flex-row">
-        <View className="w-[48%]">
-          <Text className="font-medium text-white mb-2">First Name</Text>
-          <Input
-            size="md"
-            variant="outline focus:outline-none"
-            className="bg-black h-16 rounded-xl"
-          >
-            <InputField
-              className="text-neutral-500"
-              placeholder="First"
-              value={firstName}
-              onChangeText={setFirstName}
-            />
-          </Input>
+          <View className="w-[48%]">
+            <Text className="font-medium text-white mb-2">First Name</Text>
+            <Input
+              size="md"
+              variant="outline focus:outline-none"
+              className="bg-black h-16 rounded-xl"
+            >
+              <InputField
+                className="text-neutral-500"
+                placeholder="First"
+                value={firstName}
+                onChangeText={setFirstName}
+              />
+            </Input>
           </View>
           <View className="w-[48%] ml-2">
-
-          <Text className="font-medium text-white mb-2">Last Name</Text>
-          <Input
-            size="md"
-            variant="outline focus:outline-none"
-            className="bg-black h-16 rounded-xl"
-          >
-            <InputField
-              className="text-neutral-500"
-              placeholder="Last"
-              value={lastName}
-              onChangeText={setLastName}
-            />
-          </Input>
-          </View>       
+            <Text className="font-medium text-white mb-2">Last Name</Text>
+            <Input
+              size="md"
+              variant="outline focus:outline-none"
+              className="bg-black h-16 rounded-xl"
+            >
+              <InputField
+                className="text-neutral-500"
+                placeholder="Last"
+                value={lastName}
+                onChangeText={setLastName}
+              />
+            </Input>
+          </View>
         </View>
 
         <View className="w-full mb-4">
-        <Text className="font-medium text-white mb-2">Email</Text>
-        <Input
-          size="md"
-          variant="outline focus:outline-none"
-          className="bg-black h-16 rounded-xl mb-4"
-        >
-          <InputField
-            className="text-neutral-500"
-            placeholder="example@gmail.com"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-          />
-        </Input>
-        
-        
-        <Text className="font-medium text-white mb-2">Create a Password</Text>
-        <Input
-          size="md"
-          variant="outline focus:outline-none"
-          className="bg-black h-16 rounded-xl mb-4"
-        >
-          <InputField
-            className="text-neutral-500"
-            value={password}
-            onChangeText={setPassword}
-          />
-        </Input>
-        
-        
-        <Text className="font-medium text-white mb-2">Confirm Password</Text>
-        <Input
-          size="md"
-          variant="outline focus:outline-none"
-          className="bg-black h-16 rounded-xl"
-        >
-          <InputField
-            className="text-neutral-500"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
-        </Input>
+          <Text className="font-medium text-white mb-2">Email</Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl mb-4"
+          >
+            <InputField
+              className="text-neutral-500"
+              placeholder="example@gmail.com"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+            />
+          </Input>
+
+          <Text className="font-medium text-white mb-2">Create a Password</Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl mb-4"
+          >
+            <InputField
+              className="text-neutral-500"
+              value={password}
+              onChangeText={setPassword}
+            />
+          </Input>
+
+          <Text className="font-medium text-white mb-2">Confirm Password</Text>
+          <Input
+            size="md"
+            variant="outline focus:outline-none"
+            className="bg-black h-16 rounded-xl"
+          >
+            <InputField
+              className="text-neutral-500"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
+          </Input>
         </View>
         <View className="w-full mb-4">
           <Text className="font-medium text-white mb-2">Choose Your Role</Text>
           <View className="flex-row w-full mb-4">
-            <Button 
+            <Button
               onPress={() => setRole(UserRole.CLIENT)}
               variant="outline"
               className={`border-2 w-[45%] mr-2 ml-3 rounded-md ${
-                role === UserRole.CLIENT 
-                  ? "bg-green-500 border-green-500" 
+                role === UserRole.CLIENT
+                  ? "bg-green-500 border-green-500"
                   : "bg-white border-black"
               }`}
             >
-              <ButtonText className={
-                role === UserRole.CLIENT 
-                  ? "text-white"  
-                  : "text-black"
-              }>
+              <ButtonText
+                className={
+                  role === UserRole.CLIENT ? "text-white" : "text-black"
+                }
+              >
                 Client
               </ButtonText>
             </Button>
-            <Button 
+            <Button
               onPress={() => setRole(UserRole.CASE_MANAGER)}
               variant="outline"
               className={`border-2 w-[45%] ml-2 rounded-md ${
-                role === UserRole.CASE_MANAGER 
-                  ? "bg-green-500 border-green-500" 
+                role === UserRole.CASE_MANAGER
+                  ? "bg-green-500 border-green-500"
                   : "bg-white border-black"
               }`}
             >
-              <ButtonText className={
-                role === UserRole.CASE_MANAGER 
-                  ? "text-white" 
-                  : "text-black"
-              }>
+              <ButtonText
+                className={
+                  role === UserRole.CASE_MANAGER ? "text-white" : "text-black"
+                }
+              >
                 Case Manager
               </ButtonText>
             </Button>
           </View>
         </View>
-        <Button className="w-full h-16 bg-cyan-800 mb-4 rounded-xl"
+        <Button
+          className="w-full h-16 bg-cyan-800 mb-4 rounded-xl"
           size="md"
           action="positive"
-          variant="gradient"
-          gradientColors={['#2D6A88', '#607D94']}
-          gradientStart={[0, 0]}
-          gradientEnd={[1, 0]}
-          onPress={handleSubmit}>
+          onPress={handleSubmit}
+        >
           <ButtonText className="text-white">Sign Up</ButtonText>
         </Button>
         <Text className="text-sm text-center">

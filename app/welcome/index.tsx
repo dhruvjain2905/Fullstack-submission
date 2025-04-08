@@ -33,11 +33,6 @@ export default function WelcomePage() {
             <Button
               className="mb-6 h-16 w-full rounded-xl"
               size="xl"
-              variant="gradient"
-              action="primary"
-              gradientColors={['#2D6A88', '#607D94']}
-              gradientStart={[0, 0]}
-              gradientEnd={[1, 0]}
               onPress={signUpPush}
             >
               <ButtonText className="text-white">Sign Up</ButtonText>
@@ -46,11 +41,6 @@ export default function WelcomePage() {
             <Button
               className="mb-6 h-16 w-full rounded-xl"
               size="xl"
-              variant="gradient"
-              action="positive"
-              gradientColors={['#2D6A88', '#607D94']}
-              gradientStart={[0, 0]}
-              gradientEnd={[1, 0]}
               onPress={logInPush}
             >
               <ButtonText className="text-white">Log In</ButtonText>
