@@ -1,16 +1,9 @@
 import { ThemedView } from "@/components/ThemedView";
+import { Button, ButtonText } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { EmergencyContact } from "@/lib/types/emergencyContact";
 import React, { useState } from "react";
-import {
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Image, ScrollView, Text, TextInput, View } from "react-native";
 
 export default function EmergencyContactsPage() {
   const [contacts, setContacts] = useState<EmergencyContact[]>([
@@ -62,129 +55,58 @@ export default function EmergencyContactsPage() {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView className="flex-1 p-5 bg-[#151515]">
       <Image
         source={require("@/assets/images/icv-logo.png")}
-        style={styles.logo}
+        className="w-[100px] h-[100px] self-center mb-5"
       />
-      <Text style={styles.title}>
+      <Text className="text-2xl text-white mb-5 text-center">
         Who should we contact{"\n"}during an emergency?
       </Text>
       <ScrollView>
         {contacts.map((contact, index) => (
-          <View key={index} style={styles.contactContainer}>
-            <Text style={styles.label}>Emergency Contact Name</Text>
+          <View key={index} className="mb-5">
+            <Text className="text-white mb-2 text-base">
+              Emergency Contact Name
+            </Text>
             <TextInput
-              style={[
-                styles.input,
-                {
-                  height: 50,
-                  borderColor: "transparent",
-                  backgroundColor: "#000000",
-                },
-              ]}
+              className="h-[50px] bg-black rounded border-transparent px-2.5 mb-2.5 text-white"
               placeholder="First, Last"
+              placeholderTextColor="#666"
               value={contact.name}
               onChangeText={(text) => handleChange(index, "name", text)}
             />
-            <Text style={styles.label}>Email</Text>
+            <Text className="text-white mb-2 text-base">Email</Text>
             <TextInput
-              style={[
-                styles.input,
-                {
-                  height: 50,
-                  borderColor: "transparent",
-                  backgroundColor: "#000000",
-                },
-              ]}
+              className="h-[50px] bg-black rounded border-transparent px-2.5 mb-2.5 text-white"
               placeholder="example@gmail.com"
+              placeholderTextColor="#666"
               value={contact.email}
               onChangeText={(text) => handleChange(index, "email", text)}
             />
-            <Text style={styles.label}>Relationship</Text>
+            <Text className="text-white mb-2 text-base">Relationship</Text>
             <TextInput
-              style={[
-                styles.input,
-                {
-                  height: 50,
-                  borderColor: "transparent",
-                  backgroundColor: "#000000",
-                },
-              ]}
+              className="h-[50px] bg-black rounded border-transparent px-2.5 mb-2.5 text-white"
               placeholder=""
+              placeholderTextColor="#666"
               value={contact.relationship}
               onChangeText={(text) => handleChange(index, "relationship", text)}
             />
           </View>
         ))}
-        <TouchableOpacity
-          style={[styles.addButton, { alignSelf: "flex-end" }]}
+        <Button
+          variant="link"
+          className="self-end mb-5"
           onPress={handleAddContact}
         >
-          <Text style={styles.addButtonText}>+ Add another contact</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.doneButton} onPress={handleDone}>
-          <Text style={styles.doneButtonText}>Done</Text>
-        </TouchableOpacity>
+          <ButtonText className="text-white text-base">
+            + Add another contact
+          </ButtonText>
+        </Button>
+        <Button className="w-full h-12" onPress={handleDone}>
+          <ButtonText className="text-white">Done</ButtonText>
+        </Button>
       </ScrollView>
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: "#151515",
-  },
-  title: {
-    fontSize: 24,
-    color: "#FFFFFF",
-    marginBottom: 20,
-    textAlign: "center",
-  },
-  contactContainer: {
-    marginBottom: 20,
-  },
-  input: {
-    height: 40,
-    borderColor: "#FFFFFF",
-    borderWidth: 1,
-    borderRadius: 5,
-    paddingHorizontal: 10,
-    marginBottom: 10,
-    color: "#FFFFFF",
-    backgroundColor: "#333333",
-  },
-  logo: {
-    width: 100,
-    height: 100,
-    alignSelf: "center",
-    marginBottom: 20,
-  },
-  label: {
-    color: "#FFFFFF",
-    marginBottom: 8,
-    fontSize: 16,
-  },
-  addButton: {
-    alignSelf: "flex-start",
-    marginBottom: 20,
-  },
-  addButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-  },
-  doneButton: {
-    backgroundColor: "#436D89",
-    borderRadius: 8,
-    paddingVertical: 15,
-    width: "100%",
-  },
-  doneButtonText: {
-    color: "#FFFFFF",
-    textAlign: "center",
-    fontSize: 16,
-    fontWeight: "500",
-  },
-});

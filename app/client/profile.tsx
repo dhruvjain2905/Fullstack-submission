@@ -332,10 +332,8 @@ export default function Messaging({ recipientId }: MessagingProps) {
           </View>
 
           <Button
-            className="w-11/12 h-12 bg-cyan-800 mb-4 mt-7"
+            className="w-11/12 h-12 mb-4 mt-7"
             size="md"
-            variant="solid"
-            action="positive"
             onPress={handleSave}
             disabled={isLoading}
           >

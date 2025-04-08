@@ -31,20 +31,16 @@ export default function WelcomePage() {
             </Text>
 
             <Button
-              className="bg-cyan-700 mb-6 h-16 w-full rounded-xl"
+              className="mb-6 h-16 w-full rounded-xl"
               size="xl"
-              variant="solid"
-              action="positive"
               onPress={signUpPush}
             >
               <ButtonText className="text-white">Sign Up</ButtonText>
             </Button>
 
             <Button
-              className="bg-cyan-700 mb-6 h-16 w-full rounded-xl"
+              className="mb-6 h-16 w-full rounded-xl"
               size="xl"
-              variant="solid"
-              action="positive"
               onPress={logInPush}
             >
               <ButtonText className="text-white">Log In</ButtonText>
