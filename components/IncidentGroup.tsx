@@ -17,7 +17,7 @@ export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
       </Box>
       <View className="flex-row flex-wrap gap-2">
         {tags.map((tag, index) => (
-          <Text 
+          <Text
             key={index}
             className="bg-[#2A3741] text-white px-4 py-2 rounded-full text-sm"
           >
