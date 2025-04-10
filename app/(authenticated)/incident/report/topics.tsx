@@ -1,12 +1,12 @@
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import IncidentReportLayout from "@/templates/incident-report-layout";
+import IncidentReportPage from "@/templates/incident-report-page";
 import { Link } from "expo-router";
 
 export default function TopicsPage() {
   return (
-    <IncidentReportLayout
+    <IncidentReportPage
       overline="Don’t worry, we can help."
       title="Is this what’s happening?"
     >
@@ -23,6 +23,6 @@ export default function TopicsPage() {
           <ButtonText> Help me → </ButtonText>
         </Button>
       </Link>
-    </IncidentReportLayout>
+    </IncidentReportPage>
   );
 }

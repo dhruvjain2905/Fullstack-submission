@@ -1,6 +1,6 @@
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
-import IncidentReportLayout from "@/templates/incident-report-layout";
+import IncidentReportPage from "@/templates/incident-report-page";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator } from "react-native";
@@ -19,7 +19,7 @@ export default function CreatePage() {
   }, [router]);
 
   return (
-    <IncidentReportLayout
+    <IncidentReportPage
       overline="Help is on the way."
       title="Creating incident report..."
     >
@@ -49,6 +49,6 @@ export default function CreatePage() {
           </Text>
         </Box>
       </Box>
-    </IncidentReportLayout>
+    </IncidentReportPage>
   );
 }

@@ -1,11 +1,11 @@
 import { Button, ButtonText } from "@/components/ui/button";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
-import IncidentReportLayout from "@/templates/incident-report-layout";
+import IncidentReportPage from "@/templates/incident-report-page";
 import { Link } from "expo-router";
 
 export default function IncidentPage() {
   return (
-    <IncidentReportLayout
+    <IncidentReportPage
       overline="First, take a deep breath."
       title="Tell us what’s going on."
     >
@@ -20,6 +20,6 @@ export default function IncidentPage() {
           <ButtonText>Help me →</ButtonText>
         </Button>
       </Link>
-    </IncidentReportLayout>
+    </IncidentReportPage>
   );
 }
