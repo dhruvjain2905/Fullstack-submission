@@ -122,7 +122,7 @@ cssInterop(PrimitiveIcon, {
 });
 
 const buttonStyle = tva({
-  base: "group/button rounded bg-primary-500 flex-row items-center justify-center data-[focus-visible=true]:web:outline-none data-[focus-visible=true]:web:ring-2 data-[disabled=true]:opacity-40 gap-2",
+  base: "group/button rounded-lg bg-primary-500 flex-row items-center justify-center data-[focus-visible=true]:web:outline-none data-[focus-visible=true]:web:ring-2 data-[disabled=true]:opacity-40 gap-2",
   variants: {
     action: {
       primary:
@@ -145,10 +145,10 @@ const buttonStyle = tva({
 
     size: {
       xs: "px-3.5 h-8",
-      sm: "px-4 h-9",
-      md: "px-5 h-10",
-      lg: "px-6 h-11",
-      xl: "px-7 h-12",
+      sm: "px-4 h-10",
+      md: "px-5 h-14",
+      lg: "px-6 h-16",
+      xl: "px-7 h-18",
     },
   },
   compoundVariants: [
@@ -204,23 +204,12 @@ const buttonStyle = tva({
 });
 
 const buttonTextStyle = tva({
-  base: "text-typography-0 font-semibold web:select-none",
+  base: "text-white font-semibold web:select-none",
   parentVariants: {
-    action: {
-      primary:
-        "text-primary-600 data-[hover=true]:text-primary-600 data-[active=true]:text-primary-700",
-      secondary:
-        "text-secondary-600 data-[hover=true]:text-secondary-600 data-[active=true]:text-secondary-700",
-      positive:
-        "text-success-600 data-[hover=true]:text-success-600 data-[active=true]:text-success-700",
-      negative:
-        "text-error-600 data-[hover=true]:text-error-600 data-[active=true]:text-error-700",
-    },
     variant: {
       link: "data-[hover=true]:underline data-[active=true]:underline",
       outline: "",
-      solid:
-        "text-typography-0 data-[hover=true]:text-typography-0 data-[active=true]:text-typography-0",
+      solid: "",
     },
     size: {
       xs: "text-xs",
@@ -231,30 +220,6 @@ const buttonTextStyle = tva({
     },
   },
   parentCompoundVariants: [
-    {
-      variant: "solid",
-      action: "primary",
-      class:
-        "text-typography-0 data-[hover=true]:text-typography-0 data-[active=true]:text-typography-0",
-    },
-    {
-      variant: "solid",
-      action: "secondary",
-      class:
-        "text-typography-0 data-[hover=true]:text-typography-0 data-[active=true]:text-typography-0",
-    },
-    {
-      variant: "solid",
-      action: "positive",
-      class:
-        "text-typography-0 data-[hover=true]:text-typography-0 data-[active=true]:text-typography-0",
-    },
-    {
-      variant: "solid",
-      action: "negative",
-      class:
-        "text-typography-0 data-[hover=true]:text-typography-0 data-[active=true]:text-typography-0",
-    },
     {
       variant: "outline",
       action: "primary",
