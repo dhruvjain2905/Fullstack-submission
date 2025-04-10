@@ -11,7 +11,7 @@ interface IncidentGroupProps {
 
 export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
   return (
-    <Link href="/client/incident/view" className="mb-4 w-full">
+    <Link href="/incident/view" className="mb-4 w-full">
       <Box className="bg-neutral-800 rounded-xl p-4 w-full">
         <Box className="flex-row justify-between items-center mb-4">
           <Text className="text-white text-xl">{date}</Text>
