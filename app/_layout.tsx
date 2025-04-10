@@ -45,8 +45,6 @@ export default function RootLayout() {
 function RootNavigator() {
   const { isLoading } = useAuth();
 
-  console.log({ isLoading });
-
   if (isLoading) {
     return null;
   }
