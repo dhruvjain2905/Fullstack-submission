@@ -1,3 +1,4 @@
+import IncidentGroup from "@/components/IncidentGroup";
 import ReportButton from "@/components/ReportButton";
 import { Box } from "@/components/ui/box";
 import { Image } from "@/components/ui/image";
@@ -5,7 +6,6 @@ import { Text } from "@/components/ui/text";
 import { useRouter } from "expo-router";
 import React from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import IncidentGroup from "../../components/IncidentGroup";
 
 interface HomeTemplateProps {
   userName: string;
@@ -16,7 +16,11 @@ interface HomeTemplateProps {
   }>;
 }
 
-export default function HomeTemplate({ userName, isCaseManager, incidents }: HomeTemplateProps) {
+export default function HomeTemplate({
+  userName,
+  isCaseManager,
+  incidents,
+}: HomeTemplateProps) {
   const router = useRouter();
   const baseRoute = isCaseManager ? "/case-manager" : "/client";
 
@@ -56,7 +60,11 @@ export default function HomeTemplate({ userName, isCaseManager, incidents }: Hom
 
             <TouchableOpacity
               className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-              onPress={() => router.push(isCaseManager ? "/case-manager/clients" : "/client/saved")}
+              onPress={() =>
+                router.push(
+                  isCaseManager ? "/case-manager/clients" : "/client/saved"
+                )
+              }
             >
               <Image
                 source={require("@/assets/images/resources-icon.png")}
@@ -82,7 +90,7 @@ export default function HomeTemplate({ userName, isCaseManager, incidents }: Hom
 
       {/* FAB - only show for clients */}
       {!isCaseManager && (
-        <ReportButton onClick={() => router.push("/client/incident")} />
+        <ReportButton onClick={() => router.push("/incident/report")} />
       )}
     </View>
   );
