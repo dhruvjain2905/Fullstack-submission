@@ -49,13 +49,5 @@ function RootNavigator() {
     return null;
   }
 
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="welcome/index" />
-      <Stack.Screen name="sign-in/index" />
-      <Stack.Screen name="sign-up/index" />
-      <Stack.Screen name="client/home" />
-    </Stack>
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
