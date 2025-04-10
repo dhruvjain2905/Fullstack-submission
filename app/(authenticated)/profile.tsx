@@ -1,3 +1,4 @@
+import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Input, InputField } from "@/components/ui/input";
@@ -6,10 +7,9 @@ import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
 import { supabase } from "@/lib/supabase";
 import { User } from "@/lib/types/user";
-import Entypo from "@expo/vector-icons/Entypo";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, SafeAreaView, ScrollView, View } from "react-native";
+import { Alert, SafeAreaView, View } from "react-native";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
@@ -195,24 +195,9 @@ export default function Profile() {
   };
 
   return (
-    <ScrollView>
-      <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
-        <Box className="absolute top-0 left-0 w-full mt-8 px-7">
-          <Button
-            variant="link"
-            action="primary"
-            size="sm"
-            className="gap-1 self-start"
-            onPress={() => router.back()}
-          >
-            <Entypo name="chevron-left" size={16} color="white" />
-            <ButtonText size="sm" className="text-white">
-              Back
-            </ButtonText>
-          </Button>
-        </Box>
-
-        <Box className="flex flex-col mt-12 items-center">
+    <ThemedView>
+      <SafeAreaView className="size-full flex justify-center items-center">
+        <Box className="flex flex-col items-center">
           <Box className="w-24 h-24 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
             <Text className="text-4xl text-white">
               {currentUser
@@ -348,6 +333,6 @@ export default function Profile() {
           </Button>
         </View>
       </SafeAreaView>
-    </ScrollView>
+    </ThemedView>
   );
-} 
+}

@@ -1,5 +1,5 @@
 import { Box } from "@/components/ui/box";
-import { Button, ButtonText } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
@@ -8,9 +8,7 @@ import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
 import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
-import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
-import { Link } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ScrollView } from "react-native";
 
@@ -117,22 +115,6 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   return (
     <Box className="h-full w-full flex flex-col justify-between">
-      <Box className="absolute top-0 left-0 w-full mt-16 px-7">
-        <Link href="/home" asChild>
-          <Button
-            variant="link"
-            action="primary"
-            size="sm"
-            className="gap-1 self-start"
-          >
-            <Entypo name="chevron-left" size={16} color="white" />
-            <ButtonText size="sm" className="text-white">
-              Home
-            </ButtonText>
-          </Button>
-        </Link>
-      </Box>
-
       {isLoading ? (
         <Box className="flex-1 justify-center items-center">
           <Spinner />
