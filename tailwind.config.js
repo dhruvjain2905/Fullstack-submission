@@ -178,7 +178,7 @@ module.exports = {
       },
       fontFamily: {
         heading: undefined,
-        body: undefined,
+        body: ["System", "sans-serif"],
         mono: undefined,
         roboto: ["Roboto", "sans-serif"],
       },
