@@ -10,5 +10,13 @@ export default function AuthLayout() {
     return <Redirect href="/welcome" />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: true,
+        headerTitle: "",
+        headerBackTitle: "Back",
+      }}
+    />
+  );
 }

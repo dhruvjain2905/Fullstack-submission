@@ -4,7 +4,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import React from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 
@@ -27,6 +27,7 @@ export default function HomeTemplate({
 
   return (
     <ThemedView className="flex-1">
+      <Stack.Screen options={{ headerShown: false }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic">
         <Box className="p-6">
           <Text className="text-4xl text-white mb-2">Welcome back,</Text>

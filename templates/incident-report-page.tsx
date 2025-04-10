@@ -1,7 +1,7 @@
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { SafeAreaView, View } from "react-native";
 
 export default function IncidentReportPage({
@@ -17,13 +17,6 @@ export default function IncidentReportPage({
 
   return (
     <ThemedView>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: "",
-          headerBackTitle: "Back",
-        }}
-      />
       <SafeAreaView>
         <View className="size-full px-8 flex">
           <Box
