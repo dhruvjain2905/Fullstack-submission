@@ -1,5 +1,6 @@
 import IncidentGroup from "@/components/IncidentGroup";
 import ReportButton from "@/components/ReportButton";
+import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
@@ -25,7 +26,7 @@ export default function HomeTemplate({
   const baseRoute = isCaseManager ? "/case-manager" : "/client";
 
   return (
-    <View className="bg-neutral-900 flex-1">
+    <ThemedView className="flex-1">
       <ScrollView contentInsetAdjustmentBehavior="automatic">
         <Box className="p-6">
           <Text className="text-4xl text-white mb-2">Welcome back,</Text>
@@ -92,6 +93,6 @@ export default function HomeTemplate({
       {!isCaseManager && (
         <ReportButton onClick={() => router.push("/incident/report")} />
       )}
-    </View>
+    </ThemedView>
   );
 }
