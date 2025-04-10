@@ -124,12 +124,6 @@ export default function SignInPage() {
             Sign Up
           </Link>
         </Text>
-        <Text className="text-sm text-center pt-72">
-          Are you a case manager?{" "}
-          <Link href="/sign-up" className="underline">
-            Log in here
-          </Link>
-        </Text>
       </View>
     </SafeAreaView>
   );
