@@ -30,7 +30,7 @@ export default function HomeTemplate({
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView edges={["top"]}>
         <ScrollView className="size-full">
-          <Box className="p-6">
+          <Box className="p-6 pt-12">
             <Text className="text-4xl text-white mb-2">Welcome back,</Text>
             <Text className="text-3xl text-cyan-500 mb-12">{userName}</Text>
 
