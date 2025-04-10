@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/AuthContext";
+import { UserRole } from "@/lib/types/user";
 import { Redirect } from "expo-router";
 
 export default function HomePage() {
@@ -8,7 +9,12 @@ export default function HomePage() {
     if (!user) {
       return <Redirect href="/welcome" />;
     } else {
-      return <Redirect href="/client/home" />;
+      // Route based on user role
+      return user.role === UserRole.CASE_MANAGER ? (
+        <Redirect href="/case-manager/home" />
+      ) : (
+        <Redirect href="/client/home" />
+      );
     }
   }
 

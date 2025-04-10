@@ -3,6 +3,7 @@ import { Image } from "@/components/ui/image";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/AuthContext";
+import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 // import { Link, LinkText } from "@/components/ui/link";
@@ -11,7 +12,7 @@ import { Alert, SafeAreaView, View } from "react-native";
 
 export default function SignInPage() {
   const router = useRouter();
-  const { signIn } = useAuth();
+  const { signIn, user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -44,8 +45,12 @@ export default function SignInPage() {
       // Wait a brief moment to ensure user data is set
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      //Redirect on success
-      router.replace("/client/home");
+      // Route based on user role
+      if (user?.role === UserRole.CASE_MANAGER) {
+        router.replace("/case-manager/home");
+      } else {
+        router.replace("/client/home");
+      }
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to sign in");
     } finally {
