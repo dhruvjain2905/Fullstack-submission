@@ -174,6 +174,7 @@ module.exports = {
         border: {
           tag: "#41484D",
         },
+        "text-field-background": "rgba(20 20 20/<alpha-value>)",
       },
       fontFamily: {
         heading: undefined,
