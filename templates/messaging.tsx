@@ -1,3 +1,4 @@
+import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -114,7 +115,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
   };
 
   return (
-    <Box className="h-full w-full flex flex-col justify-between">
+    <ThemedView className="h-full w-full flex flex-col justify-between">
       {isLoading ? (
         <Box className="flex-1 justify-center items-center">
           <Spinner />
@@ -176,6 +177,6 @@ export default function Messaging({ recipientId }: MessagingProps) {
           <Feather name="send" size={20} color="white" />
         </Button>
       </Box>
-    </Box>
+    </ThemedView>
   );
 }
