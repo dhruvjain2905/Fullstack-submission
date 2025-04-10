@@ -1,8 +1,8 @@
 import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
+import Messaging from "@/templates/messaging";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
-import Messaging from "../../templates/messaging";
 
 export default function ClientMessagingPage() {
   const { user } = useAuth();

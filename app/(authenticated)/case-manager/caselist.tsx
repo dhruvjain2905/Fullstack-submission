@@ -1,5 +1,5 @@
+import IncidentListTemplate from "@/templates/incidents";
 import React from "react";
-import IncidentListTemplate from "../templates/incidents";
 
 const mockIncidents = [
   {

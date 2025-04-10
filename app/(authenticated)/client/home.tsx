@@ -1,8 +1,8 @@
 import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
+import HomeTemplate from "@/templates/home";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import HomeTemplate from "../templates/home";
 
 export default function Home() {
   const router = useRouter();
@@ -46,12 +46,24 @@ export default function Home() {
       date: "January 3, 2025",
       tags: ["Need legal assistance", "Need transportation"],
     },
+    {
+      date: "January 3, 2025",
+      tags: ["Need legal assistance", "Need transportation"],
+    },
+    {
+      date: "January 3, 2025",
+      tags: ["Need legal assistance", "Need transportation"],
+    },
+    {
+      date: "January 3, 2025",
+      tags: ["Need legal assistance", "Need transportation"],
+    },
   ];
 
   return (
     <HomeTemplate
       userName={userName}
-      isCaseManager={true}
+      isCaseManager={false}
       incidents={incidents}
     />
   );

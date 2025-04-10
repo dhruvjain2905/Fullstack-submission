@@ -1,7 +1,7 @@
+import Messaging from "@/templates/messaging";
 import { useLocalSearchParams } from "expo-router";
 import React from "react";
 import { View } from "react-native";
-import Messaging from "../../templates/messaging";
 
 export default function CaseManagerMessagingPage() {
   const { id } = useLocalSearchParams();
