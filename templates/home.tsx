@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface HomeTemplateProps {
@@ -16,12 +16,14 @@ interface HomeTemplateProps {
     date: string;
     tags: string[];
   }>;
+  isLoading?: boolean;
 }
 
 export default function HomeTemplate({
   userName,
   isCaseManager,
   incidents,
+  isLoading = false,
 }: HomeTemplateProps) {
   const router = useRouter();
 
@@ -81,13 +83,19 @@ export default function HomeTemplate({
 
             <Text className="text-2xl text-white mb-6">All Incidents</Text>
 
-            {incidents.map((incident, index) => (
-              <IncidentGroup
-                key={index}
-                date={incident.date}
-                tags={incident.tags}
-              />
-            ))}
+            {isLoading ? (
+              <Box className="flex items-center justify-center py-8">
+                <ActivityIndicator size="large" color="#06b6d4" />
+              </Box>
+            ) : (
+              incidents.map((incident, index) => (
+                <IncidentGroup
+                  key={index}
+                  date={incident.date}
+                  tags={incident.tags}
+                />
+              ))
+            )}
           </Box>
         </ScrollView>
 
