@@ -1,8 +1,5 @@
 import IncidentGroup from "@/components/IncidentGroup";
-import MessagesButton from "@/components/MessagesButton";
-import ProfileButton from "@/components/ProfileButton";
 import ReportButton from "@/components/ReportButton";
-import ResourcesButton from "@/components/ResourcesButton";
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
@@ -10,6 +7,10 @@ import { Stack, useRouter } from "expo-router";
 import React from "react";
 import { ScrollView, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import CircleButton from "@/components/CircleButton";
+import ProfileIcon from "@/assets/icons/profile_icon.svg";
+import MessagesIcon from "@/assets/icons/messages_icon.svg";
+import ResourcesIcon from "@/assets/icons/resources_icon.svg";
 
 interface HomeTemplateProps {
   userName: string;
@@ -29,14 +30,6 @@ export default function HomeTemplate({
 }: HomeTemplateProps) {
   const router = useRouter();
 
-  const handlePressIn = () => {
-    // Implement the press-in logic here
-  };
-
-  const handlePressOut = () => {
-    // Implement the press-out logic here
-  };
-
   return (
     <ThemedView className="flex-1">
       <Stack.Screen options={{ headerShown: false }} />
@@ -49,37 +42,27 @@ export default function HomeTemplate({
             <Text className="text-2xl text-white mb-6">My Account</Text>
 
             <View className="flex-row justify-between mb-12">
-              <TouchableOpacity
-                className="w-[28%]"
-                onPress={() => router.push("../profile")}
-              >
-                <ProfileButton onClick={() => router.push("../profile")} />
-              </TouchableOpacity>
+              <CircleButton
+                icon={ProfileIcon}
+                text="Profile"
+                onClick={() => router.push("../profile")}
+              />
 
-              <TouchableOpacity
-                className="w-[28%]"
-                onPress={() => router.push(`./messaging`)}
-              >
-                <MessagesButton onClick={() => router.push(`./messaging`)} />
-              </TouchableOpacity>
+              <CircleButton
+                icon={MessagesIcon}
+                text="Messages"
+                onClick={() => router.push("./messaging")}
+              />
 
-              <TouchableOpacity
-                className="w-[28%]"
-                onPress={() =>
+              <CircleButton
+                icon={ResourcesIcon}
+                text={isCaseManager ? "Clients" : "Resources"}
+                onClick={() =>
                   router.push(
                     isCaseManager ? "/case-manager/clients" : "/client/saved"
                   )
                 }
-              >
-                <ResourcesButton 
-                  isCaseManager={isCaseManager}
-                  onClick={() =>
-                    router.push(
-                      isCaseManager ? "/case-manager/clients" : "/client/saved"
-                    )
-                  }
-                />
-              </TouchableOpacity>
+              />
             </View>
 
             <Text className="text-2xl text-white mb-6">All Incidents</Text>

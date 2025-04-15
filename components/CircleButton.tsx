@@ -1,13 +1,15 @@
 import React, { useRef } from "react";
 import { Animated, Pressable, View } from "react-native";
-import MessagesIcon from "../assets/icons/messages_icon.svg";
 import { Text } from "./ui/text";
+import { SvgProps } from "react-native-svg";
 
-type MessagesButtonProps = {
+type CircleButtonProps = {
   onClick?: () => void;
+  icon: React.FC<SvgProps>;
+  text: string;
 };
 
-export default function MessagesButton({ onClick }: MessagesButtonProps) {
+export default function CircleButton({ onClick, icon: Icon, text }: CircleButtonProps) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const handlePressIn = () => {
@@ -35,7 +37,7 @@ export default function MessagesButton({ onClick }: MessagesButtonProps) {
         className="rounded-full w-20 h-20 overflow-hidden bg-neutral-800"
       >
         <View className="size-full items-center justify-center">
-          <MessagesIcon width={24} height={24} />
+          <Icon width={28} height={28} />
         </View>
 
         <Animated.View
@@ -50,10 +52,10 @@ export default function MessagesButton({ onClick }: MessagesButtonProps) {
           ]}
           className="items-center justify-center"
         >
-          <MessagesIcon width={24} height={24} />
+          <Icon width={24} height={24} />
         </Animated.View>
       </Pressable>
-      <Text className="text-white text-base mt-2">Messages</Text>
+      <Text className="text-white text-base mt-2">{text}</Text>
     </View>
   );
 } 
