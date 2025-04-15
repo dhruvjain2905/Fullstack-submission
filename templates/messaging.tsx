@@ -1,9 +1,11 @@
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
+import LinearGradient from "@/components/ui/linear-gradient";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
+import { VStack } from "@/components/ui/vstack";
 import { useAuth } from "@/hooks/AuthContext";
 import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
@@ -11,7 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
 import Feather from "@expo/vector-icons/Feather";
 import { useEffect, useRef, useState } from "react";
-import { ScrollView } from "react-native";
+import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
 
 interface MessagingProps {
   recipientId: string;
@@ -115,68 +117,173 @@ export default function Messaging({ recipientId }: MessagingProps) {
   };
 
   return (
-    <ThemedView className="h-full w-full flex flex-col justify-between">
-      {isLoading ? (
-        <Box className="flex-1 justify-center items-center">
-          <Spinner />
-        </Box>
-      ) : messages.length == 0 ? (
-        <Box className="flex-1">
-          <Box className="flex flex-col items-center mt-44 gap-12 px-16">
-            <Box className="w-28 h-28 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
-              <Text className="text-4xl font-medium">{initials}</Text>
+    <ThemedView style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <VStack style={{ width: "100%", height: "100%" }}>
+          {isLoading ? (
+            <Box style={{ flexGrow: 1, justifyContent: "center" }}>
+              <Spinner />
             </Box>
-            <Text className="text-white text-center text-lg">
-              {
-                "Your chat history will be saved here.\nYou can always come back here and resume this conversation."
-              }
-            </Text>
-          </Box>
-        </Box>
-      ) : (
-        <ScrollView
-          ref={scrollViewRef}
-          className="flex-1 px-4"
-          contentContainerStyle={{
-            marginTop: 24,
-            paddingTop: 20,
-            gap: 12,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          {messages.map((message) => (
-            <Box
-              key={message.id}
-              className={`py-2 px-4 rounded-3xl max-w-[80%] ${
-                message.sender_user_id === user.id
-                  ? "bg-blue-500 self-end rounded-br-none"
-                  : "bg-gray-700 self-start rounded-bl-none"
-              }`}
+          ) : messages.length == 0 ? (
+            <Box style={{ flexGrow: 1 }}>
+              <Box
+                style={{
+                  paddingTop: 90,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 38,
+                }}
+              >
+                <LinearGradient
+                  colors={["#2D6A88", "#C0DCE9"]}
+                  start={{ x: 0.04, y: 0.5 }}
+                  end={{ x: 4.28, y: 0.5 }}
+                  style={{
+                    width: 102,
+                    height: 102,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    borderWidth: 4,
+                    borderColor: "white",
+                    borderRadius: 50,
+                    display: "flex",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 38,
+                      lineHeight: 58,
+                      fontWeight: "500",
+                      textAlign: "center",
+                    }}
+                  >
+                    {initials}
+                  </Text>
+                </LinearGradient>
+                <Text
+                  style={{
+                    width: 250,
+                    color: "#616161",
+                    fontSize: 16,
+                    textAlign: "center",
+                  }}
+                >
+                  {
+                    "Your chat history will be saved here.\nYou can always come back here and resume this conversation."
+                  }
+                </Text>
+              </Box>
+            </Box>
+          ) : (
+            <ScrollView
+              ref={scrollViewRef}
+              style={{
+                flexGrow: 1,
+                paddingHorizontal: 16,
+              }}
+              contentContainerStyle={{
+                gap: 12,
+              }}
+              showsVerticalScrollIndicator={false}
             >
-              <Text className="text-white">{message.content}</Text>
-            </Box>
-          ))}
-        </ScrollView>
-      )}
+              {messages.map((message) => (
+                <Box
+                  key={message.id}
+                  style={{
+                    paddingVertical: 8,
+                    paddingHorizontal: 16,
+                    borderRadius: 24,
+                    maxWidth: "80%",
+                    backgroundColor:
+                      message.sender_user_id === user.id
+                        ? "#3B82F6"
+                        : "#374151",
+                    alignSelf:
+                      message.sender_user_id === user.id
+                        ? "flex-end"
+                        : "flex-start",
+                    borderBottomRightRadius:
+                      message.sender_user_id === user.id ? 0 : 24,
+                    borderBottomLeftRadius:
+                      message.sender_user_id === user.id ? 24 : 0,
+                  }}
+                >
+                  <Text className="text-white">{message.content}</Text>
+                </Box>
+              ))}
+            </ScrollView>
+          )}
 
-      <Box className="px-6 pt-3 pb-12 flex flex-row gap-3 w-full">
-        <Textarea className="h-12 rounded-full px-5 border border-[#2A3741] focus:border flex-1">
-          <TextareaInput
-            placeholder="Type a message"
-            value={inputText}
-            onChangeText={setInputText}
-          ></TextareaInput>
-        </Textarea>
-        <Button
-          variant="link"
-          action="primary"
-          size="md"
-          className="rounded-full h-12 w-12 bg-[#626262] flex items-center justify-center"
-          onPress={handleSendMessage}
-        >
-          <Feather name="send" size={20} color="white" />
-        </Button>
-      </Box>
+          {/* Messaging Input */}
+          <Box
+            style={{
+              width: "100%",
+              padding: 22,
+              paddingTop: 11,
+              gap: 11,
+              flexDirection: "row",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <Textarea
+              style={{
+                height: 50,
+                paddingHorizontal: 22,
+                paddingVertical: 14,
+                borderRadius: 28,
+                flex: 1,
+                flexDirection: "row",
+              }}
+            >
+              <TextareaInput
+                placeholder="Type a message"
+                value={inputText}
+                onChangeText={setInputText}
+                style={{
+                  height: 22,
+                  lineHeight: 22,
+                  textAlignVertical: "center",
+                  fontSize: 14,
+                  padding: 0,
+                }}
+                placeholderTextColor="#737373"
+              ></TextareaInput>
+              <TouchableOpacity>
+                <Feather name="image" size={22} color="white" />
+              </TouchableOpacity>
+            </Textarea>
+
+            <Box
+              style={{
+                width: 50,
+                height: 50,
+                borderRadius: 25,
+                backgroundColor: "#626262",
+                justifyContent: "center",
+                alignItems: "center",
+                overflow: "hidden",
+              }}
+            >
+              <Button
+                variant="link"
+                onPress={handleSendMessage}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: 0,
+                  backgroundColor: "#626262",
+                }}
+              >
+                <Feather name="send" size={22} color="white" />
+              </Button>
+            </Box>
+          </Box>
+        </VStack>
+      </SafeAreaView>
     </ThemedView>
   );
 }
