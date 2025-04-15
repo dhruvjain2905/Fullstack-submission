@@ -32,9 +32,6 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   const handleNewMessage = (payload: any) => {
     setMessages((prevMessages) => [...prevMessages, { ...payload.new }]);
-    setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 100);
   };
 
   useEffect(() => {
@@ -104,16 +101,23 @@ export default function Messaging({ recipientId }: MessagingProps) {
   }, [user.id]);
 
   const handleSendMessage = async () => {
-    if (inputText.trim() === "") return;
+    const messageContent = inputText.trim();
+
+    if (messageContent === "") return;
+
+    setInputText("");
 
     const newMessage: CreateMessageDto = {
       sender_user_id: user.id,
       recipient_user_id: recipientId,
-      content: inputText,
+      content: messageContent,
     };
-    messageService.sendMessage(newMessage);
 
-    setInputText("");
+    try {
+      await messageService.sendMessage(newMessage);
+    } catch (error) {
+      console.error("Error sending message:", error);
+    }
   };
 
   return (
@@ -180,10 +184,12 @@ export default function Messaging({ recipientId }: MessagingProps) {
               ref={scrollViewRef}
               style={{
                 flexGrow: 1,
-                paddingHorizontal: 16,
+                padding: 8,
               }}
               contentContainerStyle={{
-                gap: 12,
+                flexGrow: 1,
+                justifyContent: "flex-end",
+                gap: 8,
               }}
               showsVerticalScrollIndicator={false}
             >
@@ -192,8 +198,8 @@ export default function Messaging({ recipientId }: MessagingProps) {
                   key={message.id}
                   style={{
                     paddingVertical: 8,
-                    paddingHorizontal: 16,
-                    borderRadius: 24,
+                    paddingHorizontal: 8,
+                    borderRadius: 16,
                     maxWidth: "80%",
                     backgroundColor:
                       message.sender_user_id === user.id
@@ -204,12 +210,12 @@ export default function Messaging({ recipientId }: MessagingProps) {
                         ? "flex-end"
                         : "flex-start",
                     borderBottomRightRadius:
-                      message.sender_user_id === user.id ? 0 : 24,
+                      message.sender_user_id === user.id ? 0 : 16,
                     borderBottomLeftRadius:
-                      message.sender_user_id === user.id ? 24 : 0,
+                      message.sender_user_id === user.id ? 16 : 0,
                   }}
                 >
-                  <Text className="text-white">{message.content}</Text>
+                  <Text>{message.content}</Text>
                 </Box>
               ))}
             </ScrollView>
@@ -229,20 +235,24 @@ export default function Messaging({ recipientId }: MessagingProps) {
           >
             <Textarea
               style={{
-                height: 50,
+                minHeight: 50,
+                maxHeight: 100,
                 paddingHorizontal: 22,
                 paddingVertical: 14,
                 borderRadius: 28,
                 flex: 1,
                 flexDirection: "row",
+                alignItems: "center",
               }}
             >
               <TextareaInput
                 placeholder="Type a message"
                 value={inputText}
                 onChangeText={setInputText}
+                multiline={true}
                 style={{
-                  height: 22,
+                  minHeight: 22,
+                  maxHeight: 100,
                   lineHeight: 22,
                   textAlignVertical: "center",
                   fontSize: 14,
