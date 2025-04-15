@@ -1,8 +1,10 @@
 import IncidentGroup from "@/components/IncidentGroup";
+import MessagesButton from "@/components/MessagesButton";
+import ProfileButton from "@/components/ProfileButton";
 import ReportButton from "@/components/ReportButton";
+import ResourcesButton from "@/components/ResourcesButton";
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
-import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
@@ -27,6 +29,14 @@ export default function HomeTemplate({
 }: HomeTemplateProps) {
   const router = useRouter();
 
+  const handlePressIn = () => {
+    // Implement the press-in logic here
+  };
+
+  const handlePressOut = () => {
+    // Implement the press-out logic here
+  };
+
   return (
     <ThemedView className="flex-1">
       <Stack.Screen options={{ headerShown: false }} />
@@ -40,44 +50,35 @@ export default function HomeTemplate({
 
             <View className="flex-row justify-between mb-12">
               <TouchableOpacity
-                className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
+                className="w-[28%]"
                 onPress={() => router.push("../profile")}
               >
-                <Image
-                  source={require("@/assets/images/profile-icon.png")}
-                  className="w-12 h-12 mb-1"
-                />
-                <Text className="text-white text-base">Profile</Text>
+                <ProfileButton onClick={() => router.push("../profile")} />
               </TouchableOpacity>
 
               <TouchableOpacity
-                className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
+                className="w-[28%]"
                 onPress={() => router.push(`./messaging`)}
               >
-                <Image
-                  source={require("@/assets/images/messages-icon.png")}
-                  className="w-12 h-12 mb-1"
-                />
-                <Text className="text-white text-base" numberOfLines={1}>
-                  Messages
-                </Text>
+                <MessagesButton onClick={() => router.push(`./messaging`)} />
               </TouchableOpacity>
 
               <TouchableOpacity
-                className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
+                className="w-[28%]"
                 onPress={() =>
                   router.push(
                     isCaseManager ? "/case-manager/clients" : "/client/saved"
                   )
                 }
               >
-                <Image
-                  source={require("@/assets/images/resources-icon.png")}
-                  className="w-12 h-12 mb-1"
+                <ResourcesButton 
+                  isCaseManager={isCaseManager}
+                  onClick={() =>
+                    router.push(
+                      isCaseManager ? "/case-manager/clients" : "/client/saved"
+                    )
+                  }
                 />
-                <Text className="text-white text-base" numberOfLines={1}>
-                  {isCaseManager ? "Clients" : "Resources"}
-                </Text>
               </TouchableOpacity>
             </View>
 
