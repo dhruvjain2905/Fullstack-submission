@@ -1,28 +1,30 @@
 import { useAuth } from "@/hooks/AuthContext";
-import UserService from "@/lib/services/user-service";
 import CaseService from "@/lib/services/case-service";
 import SituationService from "@/lib/services/situation-service";
+import UserService from "@/lib/services/user-service";
+import { CaseStatus } from "@/lib/types/case";
 import HomeTemplate from "@/templates/home";
+import { format } from "date-fns";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import {CaseStatus } from "@/lib/types/case";
-import { format } from "date-fns";
 
 export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
   const [userName, setUserName] = useState("");
 
-  const [incidents, setIncidents] = useState<Array<{ date: string; tags: string[] }>>([]);
+  const [incidents, setIncidents] = useState<
+    Array<{ date: string; tags: string[] }>
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   const userService = new UserService();
   const caseService = new CaseService();
   const situationService = new SituationService();
 
   useEffect(() => {
     const fetchUserName = async () => {
-      try { 
+      try {
         const userData = await userService.getUserById(user?.id || "");
         setUserName(`${userData.first_name} ${userData.last_name}`);
       } catch (error) {
@@ -38,29 +40,33 @@ export default function Home() {
   useEffect(() => {
     const fetchCasesAndSituations = async () => {
       if (!user?.id) return;
-      
+
       try {
         setIsLoading(true);
-        
+
         const allCases = await caseService.getCasesByCaseManagerId(user.id);
 
-        const openCases = allCases.filter(caseItem => caseItem.status === CaseStatus.OPEN);
-        
+        const openCases = allCases.filter(
+          (caseItem) => caseItem.status === CaseStatus.OPEN
+        );
 
         const formattedIncidents = await Promise.all(
           openCases.map(async (caseItem) => {
+            const situation = await situationService.getSituationById(
+              caseItem.situation_id
+            );
 
-            const situation = await situationService.getSituationById(caseItem.situation_id);
+            const formattedDate = format(
+              new Date(caseItem.created_at),
+              "MMMM d, yyyy"
+            );
 
-            const formattedDate = format(new Date(caseItem.created_at), "MMMM d, yyyy");
-            
             return {
               date: formattedDate,
-              tags: [situation.title], 
+              tags: [situation.title],
             };
           })
         );
-        
 
         setIncidents(formattedIncidents);
       } catch (error) {
@@ -69,7 +75,7 @@ export default function Home() {
         setIsLoading(false);
       }
     };
-    
+
     fetchCasesAndSituations();
   }, [user?.id]);
 
