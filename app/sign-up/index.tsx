@@ -51,7 +51,7 @@ const SignUp: React.FC = () => {
       });
 
       Alert.alert("Success", "Account created successfully");
-      router.replace("/home");
+      router.push("../client/home");
     } catch (error) {
       if (error instanceof Error) {
         Alert.alert("Error", error.message);
@@ -82,7 +82,7 @@ const SignUp: React.FC = () => {
             <Text className="font-medium text-white mb-2">First Name</Text>
             <Input
               size="md"
-              variant="outline focus:outline-none"
+              variant="outline"
               className="bg-black h-16 rounded-xl"
             >
               <InputField
@@ -97,7 +97,7 @@ const SignUp: React.FC = () => {
             <Text className="font-medium text-white mb-2">Last Name</Text>
             <Input
               size="md"
-              variant="outline focus:outline-none"
+              variant="outline"
               className="bg-black h-16 rounded-xl"
             >
               <InputField
@@ -114,7 +114,7 @@ const SignUp: React.FC = () => {
           <Text className="font-medium text-white mb-2">Email</Text>
           <Input
             size="md"
-            variant="outline focus:outline-none"
+            variant="outline"
             className="bg-black h-16 rounded-xl mb-4"
           >
             <InputField
@@ -131,28 +131,32 @@ const SignUp: React.FC = () => {
           <Text className="font-medium text-white mb-2">Create a Password</Text>
           <Input
             size="md"
-            variant="outline focus:outline-none"
+            variant="outline"
             className="bg-black h-16 rounded-xl mb-4"
           >
             <InputField
               className="text-neutral-500"
               value={password}
               onChangeText={setPassword}
+              keyboardType="default"
+              type="password"
             />
           </Input>
 
           <Text className="font-medium text-white mb-2">Confirm Password</Text>
-          <Input
+            <Input
             size="md"
-            variant="outline focus:outline-none"
-            className="bg-black h-16 rounded-xl"
-          >
+            variant="outline"
+            className="bg-black h-16 rounded-xl focus:outline-none"
+            >
             <InputField
               className="text-neutral-500"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
+              keyboardType="default"
+              type="password"
             />
-          </Input>
+            </Input>
         </View>
         <View className="w-full mb-4">
           <Text className="font-medium text-white mb-2">Choose Your Role</Text>
@@ -202,7 +206,7 @@ const SignUp: React.FC = () => {
           <ButtonText className="text-white">Sign Up</ButtonText>
         </Button>
         <Text className="text-sm text-center">
-          Are you a case manager?{" "}
+          Already have an account?{" "}
           <Link href="/sign-in" className="underline">
             Log in
           </Link>
