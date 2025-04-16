@@ -64,7 +64,7 @@ export default function EmergencyContactsPage() {
   return (
     <ThemedView style={styles.container}>
       <Image
-        source={require("@/assets/images/ICV-logo.png")}
+        source={require("@/assets/images/icv-logo.png")}
         style={styles.logo}
       />
       <Text style={styles.title}>
