@@ -38,6 +38,8 @@ const SignUp: React.FC = () => {
           router.push("../sign-up/approval-request");
           return;
         }
+      } else {
+        router.push("../sign-up/emergency-contacts");
       }
 
       // Proceed with signup if whitelisted or client
