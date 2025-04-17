@@ -107,68 +107,78 @@ export default function AllClientsPage() {
             <ScrollView style={{ width: "100%" }}>
               <Box style={{ gap: 16, flexDirection: "column" }}>
                 {clients &&
-                  clients.map((client) => (
-                    <TouchableOpacity
-                      onPress={() => {
-                        router.push(`./messaging/${client.id}`);
-                      }}
-                      key={client.id}
-                    >
-                      <Box
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 12,
-                          width: "100%",
-                          height: 56,
+                  clients
+                    .filter((client) => {
+                      if (!search) return true;
+
+                      const fullName =
+                        `${client.first_name} ${client.last_name}`.toLowerCase();
+                      return fullName.includes(search.toLowerCase());
+                    })
+                    .map((client) => (
+                      <TouchableOpacity
+                        onPress={() => {
+                          router.push(`./messaging/${client.id}`);
                         }}
+                        key={client.id}
                       >
-                        <Avatar
-                          firstName={client.first_name}
-                          lastName={client.last_name}
-                          size={48}
-                        />
-                        <Box style={{ flex: 1, flexDirection: "column" }}>
-                          <Box
-                            style={{
-                              flexDirection: "row",
-                              justifyContent: "space-between",
-                              width: "100%",
-                            }}
-                          >
-                            <Text
+                        <Box
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 12,
+                            width: "100%",
+                            height: 56,
+                          }}
+                        >
+                          <Avatar
+                            firstName={client.first_name}
+                            lastName={client.last_name}
+                            size={48}
+                          />
+                          <Box style={{ flex: 1, flexDirection: "column" }}>
+                            <Box
                               style={{
-                                color: "white",
-                                fontSize: 16,
+                                flexDirection: "row",
+                                justifyContent: "space-between",
+                                width: "100%",
                               }}
                             >
-                              {client.first_name} {client.last_name}
-                            </Text>
+                              <Text
+                                style={{
+                                  color: "white",
+                                  fontSize: 16,
+                                }}
+                              >
+                                {client.first_name} {client.last_name}
+                              </Text>
+                              <Text
+                                style={{
+                                  color: "#737373",
+                                  fontSize: 10,
+                                }}
+                              >
+                                {client.latestMessage &&
+                                  formatMessageTime(
+                                    client.latestMessage.sent_at
+                                  )}
+                              </Text>
+                            </Box>
+
                             <Text
                               style={{
                                 color: "#737373",
-                                fontSize: 10,
+                                fontSize: 14,
                               }}
                             >
-                              {client.latestMessage &&
-                                formatMessageTime(client.latestMessage.sent_at)}
+                              {client.latestMessage
+                                ? client.latestMessage.content
+                                : "No messages"}
                             </Text>
                           </Box>
-
-                          <Text
-                            style={{
-                              color: "#737373",
-                              fontSize: 14,
-                            }}
-                          >
-                            {client.latestMessage
-                              ? client.latestMessage.content
-                              : "No messages"}
-                          </Text>
                         </Box>
-                      </Box>
-                    </TouchableOpacity>
-                  ))}
+                      </TouchableOpacity>
+                    ))}
               </Box>
             </ScrollView>
           )}
