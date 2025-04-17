@@ -11,6 +11,7 @@ import CircleButton from "@/components/CircleButton";
 import ProfileIcon from "@/assets/icons/profile_icon.svg";
 import MessagesIcon from "@/assets/icons/messages_icon.svg";
 import ResourcesIcon from "@/assets/icons/resources_icon.svg";
+import ClientIcon from "@/assets/icons/client_icon.svg";
 
 interface HomeTemplateProps {
   userName: string;
@@ -55,7 +56,7 @@ export default function HomeTemplate({
               />
 
               <CircleButton
-                icon={ResourcesIcon}
+                icon={isCaseManager ? ClientIcon : ResourcesIcon}
                 text={isCaseManager ? "Clients" : "Resources"}
                 onClick={() =>
                   router.push(

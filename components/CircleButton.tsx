@@ -34,10 +34,12 @@ export default function CircleButton({ onClick, icon: Icon, text }: CircleButton
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={onClick}
-        className="rounded-full w-20 h-20 overflow-hidden bg-neutral-800"
+        className="rounded-2xl w-28 h-28 overflow-hidden"
+        style={{ backgroundColor: '#333333' }}
       >
-        <View className="size-full items-center justify-center">
-          <Icon width={28} height={28} />
+        <View className="size-full items-center justify-center gap-2">
+          <Icon width={20} height={20} />
+          <Text className="text-white text-sm">{text}</Text>
         </View>
 
         <Animated.View
@@ -50,12 +52,12 @@ export default function CircleButton({ onClick, icon: Icon, text }: CircleButton
               backgroundColor: "#171717",
             },
           ]}
-          className="items-center justify-center"
+          className="items-center justify-center gap-2"
         >
-          <Icon width={24} height={24} />
+          <Icon width={20} height={20} />
+          <Text className="text-white text-sm">{text}</Text>
         </Animated.View>
       </Pressable>
-      <Text className="text-white text-base mt-2">{text}</Text>
     </View>
   );
 } 
