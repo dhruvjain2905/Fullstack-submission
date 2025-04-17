@@ -35,9 +35,11 @@ const SignUp: React.FC = () => {
       if (role === UserRole.CASE_MANAGER) {
         const result = await authService.isCaseManagerWhitelisted(email);
         if (!result.isWhitelisted) {
-          router.push("../sign-up/approval-request");
+          router.push("/sign-up/approval-request");
           return;
         }
+      } else {
+        router.push("/sign-up/emergency-contacts");
       }
 
       // Proceed with signup if whitelisted or client
