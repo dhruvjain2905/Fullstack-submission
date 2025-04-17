@@ -33,7 +33,7 @@ export default function ReportButton({ onClick }: ReportButtonProps) {
 
   return (
     <Box
-      className="absolute bottom-0 right-4"
+      className="absolute bottom-4 right-4"
       style={{
         paddingBottom: insets.bottom,
         paddingRight: insets.right,
