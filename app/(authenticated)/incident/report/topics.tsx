@@ -7,6 +7,8 @@ import IncidentReportPage from "@/templates/incident-report-page";
 import { Link, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView } from "react-native";
+// import { Badge, BadgeText } from "@/components/ui/badge";
+// import { BadgeIcon } from "lucide-react-native";
 
 export default function TopicsPage() {
   const [situations, setSituations] = useState<{ id: number; title: string }[]>(
@@ -55,28 +57,39 @@ export default function TopicsPage() {
     setDrawerOpen(false);
   };
 
+  const [hovered, setHovered] = useState(false);
+
   return (
     <IncidentReportPage
       overline="Don’t worry, we can help."
       title="Is this what’s happening?"
     >
-      <Box className="mb-4">
+      <Box className="">
         {selectedSituations.map((situation) => (
-          <Text className="border p-4 rounded mb-2" key={situation.id}>
-            {situation.title}
-          </Text>
+          <Box 
+            className="p-4 bg-[#252525] color-white rounded-md mb-2" 
+            key={situation.id}
+          >
+            <Text>{situation.title}</Text>
+            {/* <BadgeIcon
+            /> */}
+          </Box>
         ))}
       </Box>
+      <Pressable onPress={() => setDrawerOpen(true)}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        // base classes + hover‑state class
+        className="p-4 bg-[#252525] color-white rounded-md mb-2" 
+      >
+        <Text>Something's missing</Text>
+      </Pressable>
 
       <Link href="/incident/report/create" asChild>
-        <Button>
+        <Button className="absolute bottom-0 self-baseline mt-10" >
           <ButtonText> Continue → </ButtonText>
         </Button>
       </Link>
-
-      <Button onPress={() => setDrawerOpen(true)} className="mt-4">
-        <ButtonText>Something's missing</ButtonText>
-      </Button>
 
       <Drawer
         isOpen={drawerOpen}
@@ -85,26 +98,29 @@ export default function TopicsPage() {
         size="lg"
       >
         <DrawerBackdrop />
-        <DrawerContent>
+        <DrawerContent className="bg-[#1d1d1d]">
           <Text className="text-xl font-semibold mb-4">
             Select Situation(s)
           </Text>
-          <ScrollView>
+          <ScrollView className="display-flex flex-wrap">
             {loading ? (
               <Text>Loading...</Text>
             ) : (
-              situations.map((situation) => (
+              situations.map((situation) => {
+                const selected = selectedSituations.some((item) => item.id === situation.id);
+                return  (
                 <Pressable
                   key={situation.id}
-                  className="border p-4 rounded mb-2"
+                  className={` p-3 w-min ${selected? "bg-[#2a3741] border-[#2d6a88] border-[1px]": "bg-[#252525]"} rounded-full mb-2`}
                   onPress={() => handleSituationSelect(situation)}
                 >
-                  <Text>{situation.title}</Text>
+                  <Text className="w-min">{situation.title}</Text>
                 </Pressable>
-              ))
+              )
+            })
             )}
           </ScrollView>
-          <Button onPress={handleSave} className="mt-4">
+          <Button onPress={handleSave} className="mt-4 mb-4">
             <ButtonText>Save</ButtonText>
           </Button>
         </DrawerContent>
