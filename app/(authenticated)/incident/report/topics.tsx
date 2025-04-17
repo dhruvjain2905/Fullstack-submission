@@ -1,16 +1,14 @@
-import { Badge } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Drawer, DrawerBackdrop, DrawerContent } from "@/components/ui/drawer";
 import { Text } from "@/components/ui/text";
 import { supabase } from "@/lib/supabase";
 import IncidentReportPage from "@/templates/incident-report-page";
-import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView } from "react-native";
 
 export default function TopicsPage() {
-  const router = useRouter();
   const [situations, setSituations] = useState<{ id: number; title: string }[]>(
     []
   );
@@ -19,7 +17,7 @@ export default function TopicsPage() {
   >([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { text } = useLocalSearchParams();
+  const { suggestions } = useLocalSearchParams();
 
   useEffect(() => {
     async function fetchSituations() {
@@ -29,6 +27,13 @@ export default function TopicsPage() {
         console.error("Error fetching situations:", error);
       } else {
         setSituations(data);
+        if (suggestions) {
+          const parsedSuggestions = Array.isArray(suggestions)
+            ? JSON.parse(suggestions[0])
+            : JSON.parse(suggestions);
+          setSelectedSituations(parsedSuggestions);
+          console.log("Parsed suggestions:", selectedSituations);
+        }
       }
       setLoading(false);
     }
@@ -56,18 +61,10 @@ export default function TopicsPage() {
       title="Is this what’s happening?"
     >
       <Box className="mb-4">
-        <Text className="border p-4 rounded mb-2">{text}</Text>
-        <Text className="border p-4 rounded mb-2">In another state</Text>
-        <Text className="border p-4 rounded mb-2">Have no one to talk to</Text>
-        <Text className="border p-4 rounded">
-          Have no where to stay the night
-        </Text>
-      </Box>
-      <Box className="flex-row flex-wrap mb-4">
         {selectedSituations.map((situation) => (
-          <Badge key={situation.id} className="mr-2 mb-2">
-            <Text>{situation.title}</Text>
-          </Badge>
+          <Text className="border p-4 rounded mb-2" key={situation.id}>
+            {situation.title}
+          </Text>
         ))}
       </Box>
 
@@ -114,24 +111,4 @@ export default function TopicsPage() {
       </Drawer>
     </IncidentReportPage>
   );
-  // return (
-  //   <IncidentReportPage
-  //     overline="Don’t worry, we can help."
-  //     title="Is this what’s happening?"
-  //   >
-  //     <Box className="mb-4">
-  //       <Text className="border p-4 rounded mb-2">In another state</Text>
-  //       <Text className="border p-4 rounded mb-2">Have no one to talk to</Text>
-  //       <Text className="border p-4 rounded">
-  //         Have no where to stay the night
-  //       </Text>
-  //     </Box>
-
-  //     <Link href="/incident/report/create" asChild>
-  //       <Button>
-  //         <ButtonText> Continue → </ButtonText>
-  //       </Button>
-  //     </Link>
-  //   </IncidentReportPage>
-  // );
 }

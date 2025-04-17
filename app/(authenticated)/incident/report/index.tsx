@@ -39,7 +39,7 @@ export default function IncidentPage() {
       );
 
       router.push(
-        `/incident/report/topics?text=${encodeURIComponent(
+        `/incident/report/topics?suggestions=${encodeURIComponent(
           JSON.stringify(situations)
         )}`
       );
