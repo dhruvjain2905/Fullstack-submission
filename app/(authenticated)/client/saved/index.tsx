@@ -1,22 +1,22 @@
-import { useAuth } from "@/hooks/AuthContext";
-import BookmarkService, {
-  BookmarkWithResource,
-} from "@/lib/services/bookmark-service";
+import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
 import { Pressable } from "@/components/ui/pressable";
+import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
-import { ChevronLeft, Info, Link2 } from "lucide-react-native";
-import { useRouter } from "expo-router";
-import { SafeAreaView } from "@/components/ui/safe-area-view";
-import { ScrollView } from "react-native";
-import React, { useEffect, useState } from "react";
-import { ThemedView } from "@/components/ThemedView";
-import * as Linking from "expo-linking";
+import { useAuth } from "@/hooks/AuthContext";
+import BookmarkService, {
+  BookmarkWithResource,
+} from "@/lib/services/bookmark-service";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import * as Linking from "expo-linking";
+import { useRouter } from "expo-router";
+import { Info, Link2 } from "lucide-react-native";
+import React, { useEffect, useState } from "react";
+import { ScrollView } from "react-native";
 
 type LocalBookmark = BookmarkWithResource & { isSaved: boolean };
 
@@ -63,12 +63,6 @@ const SavedResources = () => {
       <SafeAreaView className="flex-1">
         <ScrollView className="flex-1">
           <Box className="flex-1 px-4 pt-9">
-            <Pressable
-              onPress={() => router.back()}
-              className="w-8 h-8 rounded-full bg-neutral-800 justify-center items-center ml-2"
-            >
-              <Icon as={ChevronLeft} size="md" className="text-white" />
-            </Pressable>
             <Box className="w-full items-center">
               <Heading className="text-white text-2xl font-medium mt-6 mb-12">
                 Saved Resources
