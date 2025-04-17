@@ -1,12 +1,17 @@
+import ClientIcon from "@/assets/icons/client_icon.svg";
+import MessagesIcon from "@/assets/icons/messages_icon.svg";
+import ProfileIcon from "@/assets/icons/profile_icon.svg";
+import ResourcesIcon from "@/assets/icons/resources_icon.svg";
+import CircleButton from "@/components/CircleButton";
 import IncidentGroup from "@/components/IncidentGroup";
 import ReportButton from "@/components/ReportButton";
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
-import { Image } from "@/components/ui/image";
+import { Grid, GridItem } from "@/components/ui/grid";
 import { Text } from "@/components/ui/text";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
-import { ScrollView, TouchableOpacity, View, ActivityIndicator } from "react-native";
+import { ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface HomeTemplateProps {
@@ -38,48 +43,33 @@ export default function HomeTemplate({
 
             <Text className="text-2xl text-white mb-6">My Account</Text>
 
-            <View className="flex-row justify-between mb-12">
-              <TouchableOpacity
-                className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                onPress={() => router.push("../profile")}
-              >
-                <Image
-                  source={require("@/assets/images/profile-icon.png")}
-                  className="w-12 h-12 mb-1"
+            <Grid className="gap-6 mb-12" _extra={{ className: "grid-cols-3" }}>
+              <GridItem _extra={{ className: "w-full" }}>
+                <CircleButton
+                  icon={ProfileIcon}
+                  text="Profile"
+                  onClick={() => router.push("../profile")}
                 />
-                <Text className="text-white text-base">Profile</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                onPress={() => router.push(`./messaging`)}
-              >
-                <Image
-                  source={require("@/assets/images/messages-icon.png")}
-                  className="w-12 h-12 mb-1"
+              </GridItem>
+              <GridItem _extra={{ className: "w-full" }}>
+                <CircleButton
+                  icon={MessagesIcon}
+                  text="Messages"
+                  onClick={() => router.push("./messaging")}
                 />
-                <Text className="text-white text-base" numberOfLines={1}>
-                  Messages
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                className="bg-neutral-800 rounded-3xl p-4 items-center w-[28%]"
-                onPress={() =>
-                  router.push(
-                    isCaseManager ? "/case-manager/clients" : "/client/saved"
-                  )
-                }
-              >
-                <Image
-                  source={require("@/assets/images/resources-icon.png")}
-                  className="w-12 h-12 mb-1"
+              </GridItem>
+              <GridItem _extra={{ className: "w-full" }}>
+                <CircleButton
+                  icon={isCaseManager ? ClientIcon : ResourcesIcon}
+                  text={isCaseManager ? "Clients" : "Resources"}
+                  onClick={() =>
+                    router.push(
+                      isCaseManager ? "/case-manager/clients" : "/client/saved"
+                    )
+                  }
                 />
-                <Text className="text-white text-base" numberOfLines={1}>
-                  {isCaseManager ? "Clients" : "Resources"}
-                </Text>
-              </TouchableOpacity>
-            </View>
+              </GridItem>
+            </Grid>
 
             <Text className="text-2xl text-white mb-6">All Incidents</Text>
 
