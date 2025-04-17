@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/Avatar";
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -190,21 +191,14 @@ export default function Profile() {
     }
   };
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`;
-  };
-
   return (
     <ThemedView>
       <SafeAreaView className="size-full flex justify-center items-center">
         <Box className="flex flex-col items-center">
-          <Box className="w-24 h-24 rounded-full flex items-center justify-center border-4 border-white bg-[#2D6A88]">
-            <Text className="text-4xl text-white">
-              {currentUser
-                ? getInitials(currentUser.first_name, currentUser.last_name)
-                : "CN"}
-            </Text>
-          </Box>
+          <Avatar
+            firstName={currentUser?.first_name ?? ""}
+            lastName={currentUser?.last_name ?? ""}
+          />
           <Text className="text-white text-center text-2xl mt-6">
             {currentUser
               ? `${currentUser.first_name} ${currentUser.last_name}`
@@ -224,7 +218,6 @@ export default function Profile() {
               className="bg-black h-12 rounded-xl"
             >
               <InputField
-                className="text-neutral-500"
                 placeholder="example@gmail.com"
                 keyboardType="email-address"
                 autoCapitalize="none"

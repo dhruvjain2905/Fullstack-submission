@@ -1,5 +1,6 @@
 import { Situation } from "../types/situation";
 import { supabase } from "../supabase";
+import {CaseSituation} from "../types/case-situation"
 
 class SituationService {
 
@@ -12,6 +13,16 @@ class SituationService {
 
     if (error) throw error;
     return situation_ as Situation;
+  }
+
+  async getCaseSituationsByCaseId(case_id: string): Promise<CaseSituation[]> {
+    const { data: casesituations, error } = await supabase
+      .from("case_situations")
+      .select("*")
+      .eq("case_id", case_id);
+
+    if (error) throw error;
+    return casesituations as CaseSituation[];
   }
 
 }

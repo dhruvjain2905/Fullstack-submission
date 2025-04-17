@@ -2,7 +2,6 @@ import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
 import Messaging from "@/templates/messaging";
 import React, { useEffect, useState } from "react";
-import { View } from "react-native";
 
 export default function ClientMessagingPage() {
   const { user } = useAuth();
@@ -20,9 +19,5 @@ export default function ClientMessagingPage() {
 
   if (!caseManagerId) return;
 
-  return (
-    <View>
-      <Messaging recipientId={caseManagerId} />
-    </View>
-  );
+  return <Messaging recipientId={caseManagerId} />;
 }
