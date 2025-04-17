@@ -6,7 +6,7 @@ import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Alert, SafeAreaView, View, ScrollView } from "react-native";
+import { Alert, SafeAreaView, ScrollView, View } from "react-native";
 import { AuthService } from "../../lib/services/auth-service";
 const authService = new AuthService();
 
@@ -70,7 +70,10 @@ const SignUp: React.FC = () => {
 
   return (
     <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
-      <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+      >
         <View className="w-96 items-center mx-auto py-6">
           <Image
             source={require("/assets/images/icv-logo.png")}
@@ -89,7 +92,6 @@ const SignUp: React.FC = () => {
                 className="bg-black h-16 rounded-xl"
               >
                 <InputField
-                  className="text-neutral-500"
                   placeholder="First"
                   value={firstName}
                   onChangeText={setFirstName}
@@ -104,7 +106,6 @@ const SignUp: React.FC = () => {
                 className="bg-black h-16 rounded-xl"
               >
                 <InputField
-                  className="text-neutral-500"
                   placeholder="Last"
                   value={lastName}
                   onChangeText={setLastName}
@@ -121,7 +122,6 @@ const SignUp: React.FC = () => {
               className="bg-black h-16 rounded-xl mb-4"
             >
               <InputField
-                className="text-neutral-500"
                 placeholder="example@gmail.com"
                 value={email}
                 onChangeText={setEmail}
@@ -131,14 +131,15 @@ const SignUp: React.FC = () => {
               />
             </Input>
 
-            <Text className="font-medium text-white mb-2">Create a Password</Text>
+            <Text className="font-medium text-white mb-2">
+              Create a Password
+            </Text>
             <Input
               size="md"
               variant="outline"
               className="bg-black h-16 rounded-xl mb-4"
             >
               <InputField
-                className="text-neutral-500"
                 value={password}
                 onChangeText={setPassword}
                 keyboardType="default"
@@ -146,14 +147,15 @@ const SignUp: React.FC = () => {
               />
             </Input>
 
-            <Text className="font-medium text-white mb-2">Confirm Password</Text>
+            <Text className="font-medium text-white mb-2">
+              Confirm Password
+            </Text>
             <Input
               size="md"
               variant="outline"
               className="bg-black h-16 rounded-xl focus:outline-none"
             >
               <InputField
-                className="text-neutral-500"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 keyboardType="default"
@@ -162,7 +164,9 @@ const SignUp: React.FC = () => {
             </Input>
           </View>
           <View className="w-full mb-4">
-            <Text className="font-medium text-white mb-2">Choose Your Role</Text>
+            <Text className="font-medium text-white mb-2">
+              Choose Your Role
+            </Text>
             <View className="flex-row w-full mb-4">
               <Button
                 onPress={() => setRole(UserRole.CLIENT)}
