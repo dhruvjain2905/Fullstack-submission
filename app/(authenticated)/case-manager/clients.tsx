@@ -6,6 +6,7 @@ import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
+import { getInitials } from "@/lib/utils";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -32,12 +33,6 @@ export default function AllClientsPage() {
       .toLowerCase()
       .includes(search.toLowerCase())
   );
-
-  const getInitials = (firstName: string, lastName: string): string => {
-    const firstInitial = firstName?.charAt(0) || "";
-    const lastInitial = lastName?.charAt(0) || "";
-    return (firstInitial + lastInitial).toUpperCase() || "??";
-  };
 
   return (
     <ThemedView>
@@ -83,7 +78,8 @@ export default function AllClientsPage() {
                   <Box key={client.id} className="w-full flex flex-row gap-4">
                     <Box className="w-14 h-14 rounded-full bg-zinc-700 flex items-center justify-center">
                       <Text className="text-lg font-bold">
-                        {getInitials(client.first_name, client.last_name)}
+                        {getInitials(client.first_name, client.last_name) ??
+                          "--"}
                       </Text>
                     </Box>
                     <Box className="flex flex-col justify-between">
