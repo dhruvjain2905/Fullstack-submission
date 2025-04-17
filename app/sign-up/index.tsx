@@ -4,7 +4,7 @@ import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, SafeAreaView, View } from "react-native";
 import { AuthService } from "../../lib/services/auth-service";
@@ -146,11 +146,11 @@ const SignUp: React.FC = () => {
           </Input>
 
           <Text className="font-medium text-white mb-2">Confirm Password</Text>
-            <Input
+          <Input
             size="md"
             variant="outline"
             className="bg-black h-16 rounded-xl focus:outline-none"
-            >
+          >
             <InputField
               className="text-neutral-500"
               value={confirmPassword}
@@ -158,7 +158,7 @@ const SignUp: React.FC = () => {
               keyboardType="default"
               type="password"
             />
-            </Input>
+          </Input>
         </View>
         <View className="w-full mb-4">
           <Text className="font-medium text-white mb-2">Choose Your Role</Text>
@@ -209,9 +209,12 @@ const SignUp: React.FC = () => {
         </Button>
         <Text className="text-sm text-center">
           Already have an account?{" "}
-          <Link href="/sign-in" className="underline">
+          <Text
+            onPress={() => router.replace("/sign-in")}
+            className="text-sm underline"
+          >
             Log in
-          </Link>
+          </Text>
         </Text>
       </View>
     </SafeAreaView>

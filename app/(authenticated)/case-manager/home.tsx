@@ -52,8 +52,18 @@ export default function Home() {
 
         const formattedIncidents = await Promise.all(
           openCases.map(async (caseItem) => {
-            const situation = await situationService.getSituationById(
-              caseItem.situation_id
+
+            const caseSituations = await situationService.getCaseSituationsByCaseId(
+              caseItem.id
+            );
+
+            const situationTitles = await Promise.all(
+              caseSituations.map(async (cs) => {
+                const situation = await situationService.getSituationById(
+                  cs.situation_id
+                );
+                return situation.title
+              })
             );
 
             const formattedDate = format(
@@ -63,7 +73,7 @@ export default function Home() {
 
             return {
               date: formattedDate,
-              tags: [situation.title],
+              tags: situationTitles,
             };
           })
         );
