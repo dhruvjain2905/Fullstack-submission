@@ -11,7 +11,9 @@ import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
 import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
+import { getInitials } from "@/lib/utils";
 import Feather from "@expo/vector-icons/Feather";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
 
@@ -23,6 +25,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const { user } = useAuth();
   const userService = new UserService();
   const messageService = new MessageService();
+  const queryClient = useQueryClient();
   const scrollViewRef = useRef<ScrollView>(null);
 
   const [messages, setMessages] = useState<any[]>([]);
@@ -47,7 +50,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
       setIsLoading(true);
       try {
         const [messagesData, userData] = await Promise.all([
-          messageService.getAllMessages(user.id),
+          messageService.getAllMessages(user.id, recipientId),
           userService.getUserById(recipientId),
         ]);
 
@@ -57,7 +60,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
         if (userData) {
           setInitials(
-            userData.first_name.charAt(0) + userData.last_name.charAt(0)
+            getInitials(userData.first_name, userData.last_name) ?? "--"
           );
         }
       } catch (error) {
@@ -115,6 +118,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
     try {
       await messageService.sendMessage(newMessage);
+      queryClient.invalidateQueries({ queryKey: ["clients", user.id] });
     } catch (error) {
       console.error("Error sending message:", error);
     }
