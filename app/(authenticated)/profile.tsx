@@ -224,7 +224,6 @@ export default function Profile() {
               className="bg-black h-12 rounded-xl"
             >
               <InputField
-                className="text-neutral-500"
                 placeholder="example@gmail.com"
                 keyboardType="email-address"
                 autoCapitalize="none"

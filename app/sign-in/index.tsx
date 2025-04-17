@@ -24,22 +24,22 @@ export default function SignInPage() {
   const handleSignIn = async () => {
     try {
       setIsLoading(true);
-  
+
       if (!email || !password) {
         throw new Error("Please fill in all fields");
       }
-  
+
       if (!validateEmail(email)) {
         throw new Error("Please enter a valid email address");
       }
-  
+
       if (password.length < 8) {
         throw new Error("Password must be at least 8 characters long.");
       }
-  
+
       // Sign in and get the role directly
       const role = await signIn(email, password);
-  
+
       if (role === UserRole.CASE_MANAGER) {
         router.replace("/case-manager/home");
       } else {
@@ -72,7 +72,6 @@ export default function SignInPage() {
             className="bg-black h-16 rounded-xl focus:outline-none"
           >
             <InputField
-              className="text-neutral-500"
               placeholder="example@gmail.com"
               value={email}
               onChangeText={setEmail}
