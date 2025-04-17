@@ -7,7 +7,6 @@ import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 // import { Link, LinkText } from "@/components/ui/link";
-import { Link } from "expo-router";
 import { Alert, SafeAreaView, View } from "react-native";
 
 export default function SignInPage() {
@@ -120,9 +119,12 @@ export default function SignInPage() {
         </Button>
         <Text className="text-sm text-center">
           Don't have an account yet?{" "}
-          <Link href="/sign-up" className="underline">
+          <Text
+            onPress={() => router.replace("/sign-up")}
+            className="text-sm underline"
+          >
             Sign Up
-          </Link>
+          </Text>
         </Text>
       </View>
     </SafeAreaView>
