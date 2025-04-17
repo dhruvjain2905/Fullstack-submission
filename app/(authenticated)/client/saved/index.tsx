@@ -1,71 +1,140 @@
+import { useAuth } from "@/hooks/AuthContext";
+import BookmarkService, {
+  BookmarkWithResource,
+} from "@/lib/services/bookmark-service";
 import { Box } from "@/components/ui/box";
-import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Icon } from "@/components/ui/icon";
 import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
-import { useNavigation } from "@react-navigation/native";
-import { ArrowLeftToLine, Bookmark } from "lucide-react-native";
-import React from "react";
+import { ChevronLeft, Info, Link2 } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { SafeAreaView } from "@/components/ui/safe-area-view";
+import { ScrollView } from "react-native";
+import React, { useEffect, useState } from "react";
+import { ThemedView } from "@/components/ThemedView";
+import * as Linking from "expo-linking";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+
+type LocalBookmark = BookmarkWithResource & { isSaved: boolean };
 
 const SavedResources = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
+  const { user } = useAuth();
+  const [savedItems, setSavedItems] = useState<LocalBookmark[]>([]);
+  const bookmarkService = new BookmarkService();
 
-  const savedItems = [
-    {
-      id: 1,
-      title: "Coalition to Abolish Slavery and Trafficking (CAST)",
-      description: "Description",
-    },
-    {
-      id: 2,
-      title: "Coalition to Abolish Slavery and Trafficking (CAST)",
-      description: "Description",
-    },
-    {
-      id: 3,
-      title: "Coalition to Abolish Slavery and Trafficking (CAST)",
-      description: "Description",
-    },
-    {
-      id: 4,
-      title: "Coalition to Abolish Slavery and Trafficking (CAST)",
-      description: "Description",
-    },
-  ];
+  useEffect(() => {
+    if (!user?.id) return;
+    bookmarkService
+      .getBookmarksByUserId(user.id)
+      .then((data) =>
+        setSavedItems(data.map((b) => ({ ...b, isSaved: true })))
+      );
+  }, [user?.id]);
+
+  const onBookmarkPress = async (resourceId: string) => {
+    if (!user) return;
+    const currentlySaved = savedItems.find(
+      (b) => b.resource_id === resourceId
+    )?.isSaved;
+    if (currentlySaved === undefined) return;
+
+    try {
+      if (currentlySaved) {
+        await bookmarkService.removeBookmark(user.id, resourceId);
+      } else {
+        await bookmarkService.addBookmark(user.id, resourceId);
+      }
+      setSavedItems((prev) =>
+        prev.map((b) =>
+          b.resource_id === resourceId ? { ...b, isSaved: !currentlySaved } : b
+        )
+      );
+    } catch (e) {
+      console.error("bookmark toggle failed:", e);
+    }
+  };
 
   return (
-    <Box className="bg-black flex-1 px-4 pt-12">
-      <HStack className="items-center m-3">
-        <Pressable
-          onPress={() => navigation.goBack()}
-          hitSlop={20}
-          className="flex-row items-center"
-        >
-          <Icon as={ArrowLeftToLine} size="md" className="text-white mr-2" />
-          <Text className="text-white font-lg">Home</Text>
-        </Pressable>
-      </HStack>
-
-      <Heading className="text-white text-xl m-3">
-        Saved Resources ({savedItems.length})
-      </Heading>
-      <VStack className="flex flex-col space-y-3">
-        {savedItems.map((item, i) => (
-          <Card key={i} size="md" variant="elevated" className="m-3">
-            <HStack className="justify-between items-start">
-              <Heading size="md" className="mb-1">
-                {item.title}
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
+        <ScrollView className="flex-1">
+          <Box className="flex-1 px-4 pt-9">
+            <Pressable
+              onPress={() => router.back()}
+              className="w-8 h-8 rounded-full bg-neutral-800 justify-center items-center ml-2"
+            >
+              <Icon as={ChevronLeft} size="md" className="text-white" />
+            </Pressable>
+            <Box className="w-full items-center">
+              <Heading className="text-white text-2xl font-medium mt-6 mb-12">
+                Saved Resources
               </Heading>
-              <Icon className="text-typography-500" as={Bookmark} />
-            </HStack>
-            <Text size="sm">{item.description}</Text>
-          </Card>
-        ))}
-      </VStack>
-    </Box>
+            </Box>
+            <VStack className="flex flex-col space-y-3">
+              {savedItems.map((item, i) => (
+                <Pressable
+                  key={item.resource_id}
+                  onPress={() => {
+                    const url = item.resources.url.startsWith("http")
+                      ? item.resources.url
+                      : `https://${item.resources.url}`;
+                    Linking.openURL(url);
+                  }}
+                >
+                  <Box
+                    key={item.resource_id}
+                    className="mx-4 mb-4 border border-gray-700 rounded-lg px-5 py-6 bg-background-BGGray"
+                  >
+                    <HStack className="gap-6 w-72">
+                      <Pressable
+                        onPress={() => onBookmarkPress(item.resource_id)}
+                      >
+                        {item.isSaved ? (
+                          <MaterialIcons
+                            name="bookmark"
+                            size={24}
+                            color="white"
+                            className="mt-1"
+                          />
+                        ) : (
+                          <MaterialIcons
+                            name="bookmark-border"
+                            size={24}
+                            color="white"
+                            className="mt-1"
+                          />
+                        )}
+                      </Pressable>
+                      <VStack className="gap-3 w-full">
+                        <Heading className="text-white text-lg font-normal">
+                          {item.resources.title}
+                        </Heading>
+                        <HStack className="items-start gap-2">
+                          <Icon as={Info} size="xs" className="mt-1" />
+                          <Text className="text-gray-400 text-xs font-normal flex-auto pr-5">
+                            {item.resources.content}
+                          </Text>
+                        </HStack>
+                        <HStack className="items-center gap-2">
+                          <Icon as={Link2} size="xs" color="#3b82f6" />
+                          <Text className="text-blue-500 text-xs font-normal">
+                            {item.resources.url}
+                          </Text>
+                        </HStack>
+                      </VStack>
+                    </HStack>
+                  </Box>
+                </Pressable>
+              ))}
+            </VStack>
+          </Box>
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
   );
 };
 
