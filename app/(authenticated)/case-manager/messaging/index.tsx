@@ -78,9 +78,9 @@ export default function AllClientsPage() {
   // Otherwise display the date
 
   const formatMessageTime = (sentAt) => {
-    //Convert UTC time (that's what is in supabase) to Los Angeles time using Luxon
-    const messageDate = DateTime.fromISO(sentAt, { zone: "utc" }).setZone("America/Los_Angeles");
-    const now = DateTime.now().setZone("America/Los_Angeles");
+    //Convert UTC time (that's what is in supabase) to users' local time using Luxon
+    const messageDate = DateTime.fromISO(sentAt, { zone: "UTC" }).toLocal();
+    const now = DateTime.local();
   
     if (messageDate.hasSame(now, 'day')) {
       return messageDate.toFormat('h:mm a'); // Show time if today
