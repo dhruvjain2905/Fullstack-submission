@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
 import { getInitials } from "@/lib/utils";
 import Feather from "@expo/vector-icons/Feather";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
 
@@ -24,6 +25,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const { user } = useAuth();
   const userService = new UserService();
   const messageService = new MessageService();
+  const queryClient = useQueryClient();
   const scrollViewRef = useRef<ScrollView>(null);
 
   const [messages, setMessages] = useState<any[]>([]);
@@ -48,7 +50,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
       setIsLoading(true);
       try {
         const [messagesData, userData] = await Promise.all([
-          messageService.getAllMessages(user.id),
+          messageService.getAllMessages(user.id, recipientId),
           userService.getUserById(recipientId),
         ]);
 
@@ -116,6 +118,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
     try {
       await messageService.sendMessage(newMessage);
+      queryClient.invalidateQueries({ queryKey: ["clients", user.id] });
     } catch (error) {
       console.error("Error sending message:", error);
     }

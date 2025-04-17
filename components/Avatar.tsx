@@ -21,7 +21,7 @@ export function Avatar({
         height: size,
         justifyContent: "center",
         alignItems: "center",
-        borderWidth: 4,
+        borderWidth: Math.max(1, Math.round(size * 0.04)),
         borderColor: "white",
         borderRadius: 50,
         display: "flex",
@@ -29,8 +29,8 @@ export function Avatar({
     >
       <Text
         style={{
-          fontSize: 38,
-          lineHeight: 58,
+          fontSize: size * 0.37,
+          lineHeight: size * 0.57,
           fontWeight: "500",
           textAlign: "center",
         }}
