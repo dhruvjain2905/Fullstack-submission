@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 interface AuthContextType {
   user: User & { role: UserRole };
   session: any;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<UserRole>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   isLoading: boolean;
@@ -79,38 +79,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string): Promise<UserRole> => {
     const { data: authData, error: authError } =
       await supabase.auth.signInWithPassword({
         email,
         password,
       });
-
+  
     if (authError) {
       throw authError;
     }
-
+  
     if (!authData?.user) {
       throw new Error("No user data returned");
     }
-
-    // Get the user's role
+  
     const { data: userData, error: userError } = await supabase
       .from("users")
       .select("role")
       .eq("id", authData.user.id)
       .single();
-
+  
     if (userError) {
       throw userError;
     }
-
+  
     const userWithRole = {
       ...authData.user,
       role: userData.role,
     };
-
+  
     setUser(userWithRole);
+  
+    return userData.role; // return the role to ensure role is
+                          // passed immediately for home page to render 
   };
 
   const signUp = async (email: string, password: string) => {
