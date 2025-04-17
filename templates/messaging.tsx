@@ -11,6 +11,7 @@ import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
 import { supabase } from "@/lib/supabase";
 import { CreateMessageDto } from "@/lib/types/message";
+import { getInitials } from "@/lib/utils";
 import Feather from "@expo/vector-icons/Feather";
 import { useEffect, useRef, useState } from "react";
 import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
@@ -57,7 +58,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
         if (userData) {
           setInitials(
-            userData.first_name.charAt(0) + userData.last_name.charAt(0)
+            getInitials(userData.first_name, userData.last_name) ?? "--"
           );
         }
       } catch (error) {
