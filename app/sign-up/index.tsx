@@ -5,8 +5,8 @@ import { Text } from "@/components/ui/text";
 import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
-import { Alert, SafeAreaView, ScrollView, View } from "react-native";
+import React, { useState, useRef } from "react";
+import { Alert, SafeAreaView, ScrollView, KeyboardAvoidingView, View } from "react-native";
 import { AuthService } from "../../lib/services/auth-service";
 const authService = new AuthService();
 
@@ -20,6 +20,15 @@ const SignUp: React.FC = () => {
   const [role, setRole] = useState<UserRole>(UserRole.CLIENT);
 
   const userService = new UserService();
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  // Removed unused handleFocus function referencing measureInWindow
+  const handleFocus = (inputYPosition: number) => {
+    scrollViewRef.current?.scrollTo({
+      y: inputYPosition,
+      animated: true,
+    });
+  };
 
   const handleSubmit = async () => {
     if (password !== confirmPassword) {
@@ -71,8 +80,10 @@ const SignUp: React.FC = () => {
   return (
     <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
       <ScrollView
+        ref={scrollViewRef}
         className="flex-1"
-        contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingBottom: 200 }}
+        showsVerticalScrollIndicator={false}
       >
         <View className="w-96 items-center mx-auto py-6">
           <Image
@@ -144,6 +155,8 @@ const SignUp: React.FC = () => {
                 onChangeText={setPassword}
                 keyboardType="default"
                 type="password"
+                onFocus={() => handleFocus(400)}
+                onBlur={() => handleFocus(0)}
               />
             </Input>
 
@@ -160,6 +173,8 @@ const SignUp: React.FC = () => {
                 onChangeText={setConfirmPassword}
                 keyboardType="default"
                 type="password"
+                onFocus={() => handleFocus(500)}
+                onBlur={() => handleFocus(0)}
               />
             </Input>
           </View>
