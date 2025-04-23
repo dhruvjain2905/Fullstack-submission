@@ -1,8 +1,12 @@
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
-import { Link } from "expo-router";
+import ResourceService from "@/lib/services/resource-service";
+import SituationService from "@/lib/services/situation-service";
+import { Resource } from "@/lib/types/resource";
+import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
-import { View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 
 interface IncidentGroupProps {
   date: string;
@@ -10,12 +14,86 @@ interface IncidentGroupProps {
 }
 
 export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
+  const router = useRouter();
+  const situationService = new SituationService();
+  const resourceService = new ResourceService();
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    fetchResources();
+  }, [tags]);
+
+  const fetchResources = async () => {
+    try {
+      setIsLoading(true);
+
+      // Step 1: Get situation IDs for each tag
+      const situations = await Promise.all(
+        tags.map((tag) => situationService.getSituationIdByTitle(tag))
+      );
+
+      // Step 2: Get situation-resource relationships for each situation
+      const situationResourcesArrays = await Promise.all(
+        situations.map((situation) =>
+          resourceService.getResourcesBySituationId(situation.id)
+        )
+      );
+
+      // Step 3: Extract all resource IDs from the relationships
+      const allResourceIds = situationResourcesArrays
+        .flat()
+        .map((sr) => sr.resource_id);
+
+      // Remove duplicates
+      const uniqueResourceIds = [...new Set(allResourceIds)];
+
+      // Step 4: Get the actual resource objects for each ID
+      const actualResources = await Promise.all(
+        uniqueResourceIds.map((resourceId) =>
+          resourceService.getResourceById(resourceId)
+        )
+      );
+
+      setResources(actualResources);
+    } catch (error) {
+      console.error("Error fetching resources:", error);
+      setResources([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePress = () => {
+    router.push({
+      pathname: "/(authenticated)/incident/view",
+      params: {
+        date,
+        tags: JSON.stringify(tags),
+        resources: JSON.stringify(resources),
+      },
+    });
+  };
+
   return (
-    <Link href="/incident/view" className="mb-4 w-full">
+    <TouchableOpacity
+      onPress={handlePress}
+      className="mb-4 w-full"
+      activeOpacity={0.7}
+    >
       <Box className="bg-neutral-800 rounded-xl p-4 w-full">
         <Box className="flex-row justify-between items-center mb-4">
           <Text className="text-white text-xl">{date}</Text>
-          <ChevronRight color="white" size={24} />
+          <Box className="flex-row items-center">
+            {isLoading && (
+              <ActivityIndicator
+                size="small"
+                color="#fff"
+                style={{ marginRight: 8 }}
+              />
+            )}
+            <ChevronRight color="white" size={24} />
+          </Box>
         </Box>
         <View className="flex-row flex-wrap gap-2">
           {tags.map((tag, index) => (
@@ -28,6 +106,6 @@ export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
           ))}
         </View>
       </Box>
-    </Link>
+    </TouchableOpacity>
   );
 }

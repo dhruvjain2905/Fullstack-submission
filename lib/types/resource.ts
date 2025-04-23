@@ -10,6 +10,7 @@ export interface Resource {
   id: string; // uuid
   title: string;
   content: string;
+  url: string;
   resource_type: ResourceType;
 }
 
