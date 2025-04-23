@@ -1,13 +1,13 @@
 import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
+import { useAuth } from "@/hooks/AuthContext";
+import { supabase } from "@/lib/supabase";
 import IncidentReportPage from "@/templates/incident-report-page";
 import { cn } from "@gluestack-ui/nativewind-utils/cn";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/hooks/AuthContext";
 // import { UserRole } from "@/lib/types/user";
 
 interface Step {
@@ -30,11 +30,6 @@ export default function CreatePage() {
 
   // Function to create incident case in Supabase
   const createIncident = async (): Promise<string | null> => {
-    if (!user?.id) {
-      setError("User not authenticated");
-      return null;
-    }
-
     try {
       // First try to get the client's assigned case manager
       const { data: clientCaseManagers, error: managerError } = await supabase
@@ -187,38 +182,6 @@ export default function CreatePage() {
     }
   };
 
-  // Function to handle step 3: Gather resources
-  const gatherResources = async (caseId: string): Promise<boolean> => {
-    try {
-      // Get relevant situations
-      const { data: situations, error: situationsError } = await supabase
-        .from("situations")
-        .select("id, title")
-        .limit(3);
-
-      if (situationsError) throw situationsError;
-
-      // Link the case to situations if any are available
-      if (situations && situations.length > 0) {
-        const caseSituations = situations.map((situation) => ({
-          case_id: caseId,
-          situation_id: situation.id,
-        }));
-
-        const { error: linkError } = await supabase
-          .from("case_situations")
-          .insert(caseSituations);
-
-        if (linkError) throw linkError;
-      }
-
-      return true;
-    } catch (err: any) {
-      console.error("Error gathering resources:", err);
-      return false;
-    }
-  };
-
   // Process all incident steps with visual indicators
   const processIncidentSteps = async (caseId: string): Promise<void> => {
     try {
@@ -234,7 +197,6 @@ export default function CreatePage() {
 
       // Step 3: Gathering resources
       setActiveStep(2);
-      await gatherResources(caseId);
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
       // Navigate to the incident view page
