@@ -19,7 +19,7 @@ import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
 import { User } from "@/lib/types/user";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { ScrollView, TouchableOpacity } from "react-native";
@@ -31,6 +31,7 @@ export default function AllClientsPage() {
   const [searchClient, setSearchClient] = useState("");
   const caseManagerId = user.id;
   const userService = new UserService();
+  const queryClient = useQueryClient();
 
   const {
     data: clients,
@@ -41,11 +42,44 @@ export default function AllClientsPage() {
     queryFn: () => userService.getClientsForCaseManager(caseManagerId),
   });
 
+  const { data: allClients, isLoading: allClientsLoading } = useQuery({
+    queryKey: ["allClients"],
+    queryFn: () => userService.getAllClients(),
+  });
+
   const filteredClients = clients?.filter((client) =>
     (client.first_name + " " + client.last_name)
       .toLowerCase()
       .includes(search.toLowerCase())
   );
+
+  const handleAddClient = async (client: User) => {
+    try {
+      await userService.assignClientToCaseManager({
+        client_id: client.id,
+        case_manager_id: caseManagerId,
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["clients", caseManagerId] });
+      queryClient.invalidateQueries({ queryKey: ["allClients"] });
+    } catch (error) {
+      console.error("Error adding client:", error);
+    }
+  };
+
+  const handleRemoveClient = async (client: User) => {
+    try {
+      await userService.removeClientFromCaseManager({
+        client_id: client.id,
+        case_manager_id: caseManagerId,
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["clients", caseManagerId] });
+      queryClient.invalidateQueries({ queryKey: ["allClients"] });
+    } catch (error) {
+      console.error("Error removing client:", error);
+    }
+  };
 
   return (
     <ThemedView>
@@ -108,7 +142,12 @@ export default function AllClientsPage() {
               <Spinner size="small" />
             </Box>
           )}
-          {clients && <Clients clients={filteredClients ?? []} />}
+          {clients && (
+            <Clients
+              clients={filteredClients ?? []}
+              handleRemoveClient={handleRemoveClient}
+            />
+          )}
         </Box>
       </Box>
       <Drawer
@@ -133,7 +172,7 @@ export default function AllClientsPage() {
               <AntDesign name="close" size={16} color="white" />
             </DrawerCloseButton>
           </DrawerHeader>
-          <DrawerBody style={{ paddingVertical: 42, paddingHorizontal: 34 }}>
+          <DrawerBody style={{ padding: 28, flex: 1, display: "flex" }}>
             <Box className="bg-zinc-950 flex flex-row w-full items-center rounded-lg">
               <AntDesign
                 name="search1"
@@ -149,13 +188,36 @@ export default function AllClientsPage() {
                 ></TextareaInput>
               </Textarea>
             </Box>
-            <Clients
-              clients={(clients ?? []).filter((client) =>
-                (client.first_name + " " + client.last_name)
-                  .toLowerCase()
-                  .includes(searchClient.toLowerCase())
-              )}
-            />
+            {allClientsLoading ? (
+              <Box
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: "100%",
+                  minHeight: 200,
+                }}
+              >
+                <Spinner size="small" />
+              </Box>
+            ) : (
+              <Clients
+                clients={(allClients ?? [])
+                  .filter(
+                    (client) =>
+                      !clients?.some(
+                        (existingClient) => existingClient.id === client.id
+                      )
+                  )
+                  .filter((client) =>
+                    (client.first_name + " " + client.last_name)
+                      .toLowerCase()
+                      .includes(searchClient.toLowerCase())
+                  )}
+                adding={true}
+                handleAddClient={handleAddClient}
+              />
+            )}
           </DrawerBody>
           <DrawerFooter />
         </DrawerContent>
@@ -164,10 +226,23 @@ export default function AllClientsPage() {
   );
 }
 
-function Clients({ clients }: { clients: User[] }) {
+function Clients({
+  clients,
+  handleAddClient,
+  handleRemoveClient,
+  adding = false,
+}: {
+  clients: User[];
+  handleAddClient?: (client: User) => void;
+  handleRemoveClient?: (client: User) => void;
+  adding?: boolean;
+}) {
   return (
     <ScrollView className="w-full">
       <Box className="py-6 w-full gap-6">
+        {clients.length === 0 && (
+          <Text className="text-center text-gray-400">No clients.</Text>
+        )}
         {clients.map((client) => (
           <Box
             key={client.id}
@@ -178,10 +253,32 @@ function Clients({ clients }: { clients: User[] }) {
               lastName={client.last_name}
               size={48}
             />
-            <Box className="flex flex-col justify-between">
+            <Box
+              style={{
+                flex: 1,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
               <Text className="text-lg font-semibold">
                 {client.first_name} {client.last_name}
               </Text>
+              {adding ? (
+                <TouchableOpacity
+                  className="w-10 flex items-center justify-center"
+                  onPress={() => handleAddClient?.(client)}
+                >
+                  <AntDesign name="plus" size={16} color="white" />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  className="w-10 flex items-center justify-center"
+                  onPress={() => handleRemoveClient?.(client)}
+                >
+                  <AntDesign name="deleteuser" size={16} color="white" />
+                </TouchableOpacity>
+              )}
             </Box>
           </Box>
         ))}
