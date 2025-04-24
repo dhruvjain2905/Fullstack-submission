@@ -155,11 +155,9 @@ export default function IncidentView() {
 
   return (
     <InterfaceTemplate
-      date={caseData.created_at}
+      date=""
       tags={situations.map((s) => s.title)}
       resources={resources}
-      status={caseData.status}
-      caseId={caseData.id}
     />
   );
 }
