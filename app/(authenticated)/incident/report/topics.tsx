@@ -85,7 +85,12 @@ export default function TopicsPage() {
         <Text>Something's missing</Text>
       </Pressable>
 
-      <Link href="/incident/report/create" asChild>
+      <Link href={{
+    pathname: "/incident/report/create",
+    params: { 
+      selectedSituations: JSON.stringify(selectedSituations) 
+    }
+  }} asChild>
         <Button className="absolute bottom-0 self-baseline mt-10" >
           <ButtonText> Continue → </ButtonText>
         </Button>

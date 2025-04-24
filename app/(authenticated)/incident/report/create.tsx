@@ -5,13 +5,17 @@ import { useAuth } from "@/hooks/AuthContext";
 import { supabase } from "@/lib/supabase";
 import IncidentReportPage from "@/templates/incident-report-page";
 import { cn } from "@gluestack-ui/nativewind-utils/cn";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-// import { UserRole } from "@/lib/types/user";
 
 interface Step {
   id: string;
+  title: string;
+}
+
+interface Situation {
+  id: number;
   title: string;
 }
 
@@ -23,12 +27,19 @@ const steps: Step[] = [
 
 export default function CreatePage() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const { user } = useAuth();
   const [activeStep, setActiveStep] = useState(0);
   const [caseId, setCaseId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Function to create incident case in Supabase
+  // Parse the selected situations from params
+  const selectedSituationsParam = params.selectedSituations as string;
+  const selectedSituations: Situation[] = selectedSituationsParam
+    ? JSON.parse(selectedSituationsParam)
+    : [];
+
+  // Function to create incident case in Supabase with situation information
   const createIncident = async (): Promise<string | null> => {
     try {
       // First try to get the client's assigned case manager
@@ -47,8 +58,6 @@ export default function CreatePage() {
 
       // If no case manager is assigned, find one
       if (!caseManagerId) {
-        // FIXED: Get the correct role value from your enum
-        // First, let's fetch available roles to debug
         const { data: roles } = await supabase
           .from("users")
           .select("role")
@@ -59,9 +68,7 @@ export default function CreatePage() {
           roles?.map((r) => r.role)
         );
 
-        // Use the appropriate enum value for case managers
-        // This assumes your UserRole type has the correct case manager role value
-        const caseManagerRoleValue = "CASE_MANAGER"; // Or possibly 'casemanager' or whatever is in your DB
+        const caseManagerRoleValue = "CASE_MANAGER";
 
         const { data: caseManagers, error: cmError } = await supabase
           .from("users")
@@ -108,6 +115,7 @@ export default function CreatePage() {
           client_id: user.id,
           case_manager_id: caseManagerId,
           status: "OPEN",
+          created_at: new Date().toISOString(),
         })
         .select();
 
@@ -118,6 +126,22 @@ export default function CreatePage() {
 
       if (!caseData || caseData.length === 0) {
         throw new Error("Failed to create case");
+      }
+
+      // After creating the case, add each situation as a case_situation relationship
+      if (selectedSituations.length > 0) {
+        const caseSituations = selectedSituations.map((situation) => ({
+          case_id: caseData[0].id,
+          situation_id: situation.id,
+        }));
+
+        const { error: situationError } = await supabase
+          .from("case_situations")
+          .insert(caseSituations);
+
+        if (situationError) {
+          console.error("Error adding situations to case:", situationError);
+        }
       }
 
       console.log("Case created successfully:", caseData[0]);
@@ -148,11 +172,14 @@ export default function CreatePage() {
         throw new Error("No case manager associated with this case");
       }
 
+      // Create a message with situation details
+      const situationTitles = selectedSituations.map((s) => s.title).join(", ");
+
       // Record a message in the messages table
       const { error } = await supabase.from("messages").insert({
         sender_user_id: user.id,
         recipient_user_id: caseManagerId,
-        content: `New incident case created: ${caseId}. Client needs assistance.`,
+        content: `New incident case created: ${caseId}. Situations: ${situationTitles}. Client needs assistance.`,
       });
 
       if (error) throw error;
@@ -174,7 +201,7 @@ export default function CreatePage() {
 
       if (error) throw error;
 
-      // In a real app, you would send notifications to these contacts
+      // send notifications to these contacts
       return true;
     } catch (err: any) {
       console.error("Error contacting emergency contacts:", err);
@@ -214,6 +241,7 @@ export default function CreatePage() {
 
   useEffect(() => {
     const handleIncidentCreation = async () => {
+      console.log("Selected situations:", selectedSituations);
       const id = await createIncident();
       if (id) {
         await processIncidentSteps(id);
