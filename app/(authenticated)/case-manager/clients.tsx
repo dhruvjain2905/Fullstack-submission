@@ -1,21 +1,34 @@
+import { Avatar } from "@/components/Avatar";
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
-import { Button, ButtonText } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+} from "@/components/ui/drawer";
+import { Heading } from "@/components/ui/heading";
+import LinearGradient from "@/components/ui/linear-gradient";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
-import { getInitials } from "@/lib/utils";
+import { User } from "@/lib/types/user";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, TouchableOpacity } from "react-native";
 
 export default function AllClientsPage() {
   const { user } = useAuth();
   const [search, setSearch] = useState("");
+  const [drawer, setDrawer] = useState(false);
+  const [searchClient, setSearchClient] = useState("");
   const caseManagerId = user.id;
   const userService = new UserService();
 
@@ -37,17 +50,41 @@ export default function AllClientsPage() {
   return (
     <ThemedView>
       <Stack.Screen options={{ title: "All Clients" }} />
-      <Box className="h-full w-full">
-        <Box className="flex flex-row justify-between bg-zinc-800 p-8 pt-12 items-center">
-          <Text className="text-xl font-semibold">
+      <Box style={{ height: "100%", width: "100%" }}>
+        <Box
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: 28,
+          }}
+        >
+          <Text style={{ fontSize: 18 }}>
             All Clients ({clients ? clients.length : 0})
           </Text>
-          <Button variant="solid" action="positive" size="sm">
-            <AntDesign name="plus" size={12} color="white" />
-            <ButtonText size="sm" className="text-white">
-              Add new client
-            </ButtonText>
-          </Button>
+          <LinearGradient
+            colors={["#2D6A88", "#C0DCE9"]}
+            start={{ x: 0.04, y: 0.5 }}
+            end={{ x: 4.28, y: 0.5 }}
+            style={{ borderRadius: 4 }}
+          >
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 8,
+                paddingVertical: 6,
+                gap: 1,
+              }}
+              onPress={() => {
+                setDrawer(true);
+              }}
+            >
+              <AntDesign name="plus" size={18} color="white" />
+              <Text style={{ fontSize: 12 }}>New client</Text>
+            </TouchableOpacity>
+          </LinearGradient>
         </Box>
         <Box className="bg-zinc-900 flex flex-grow p-8 items-center">
           <Box className="bg-zinc-950 flex flex-row w-full items-center rounded-lg">
@@ -71,32 +108,84 @@ export default function AllClientsPage() {
               <Spinner size="small" />
             </Box>
           )}
-          {clients && (
-            <ScrollView className="w-full">
-              <Box className="py-6 w-full gap-6">
-                {filteredClients?.map((client) => (
-                  <Box key={client.id} className="w-full flex flex-row gap-4">
-                    <Box className="w-14 h-14 rounded-full bg-zinc-700 flex items-center justify-center">
-                      <Text className="text-lg font-bold">
-                        {getInitials(client.first_name, client.last_name) ??
-                          "--"}
-                      </Text>
-                    </Box>
-                    <Box className="flex flex-col justify-between">
-                      <Text className="text-lg font-semibold">
-                        {client.first_name} {client.last_name}
-                      </Text>
-                      <Text className="text-sm font-semibold opacity-70">
-                        keyword/headline
-                      </Text>
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            </ScrollView>
-          )}
+          {clients && <Clients clients={filteredClients ?? []} />}
         </Box>
       </Box>
+      <Drawer
+        anchor="bottom"
+        isOpen={drawer}
+        onClose={() => {
+          setDrawer(false);
+        }}
+        size="lg"
+      >
+        <DrawerBackdrop />
+        <DrawerContent style={{ backgroundColor: "#1D1D1D", padding: 0 }}>
+          <DrawerHeader
+            style={{
+              paddingHorizontal: 28,
+              paddingVertical: 20,
+              backgroundColor: "#252525",
+            }}
+          >
+            <Heading size="lg">Add New Client</Heading>
+            <DrawerCloseButton>
+              <AntDesign name="close" size={16} color="white" />
+            </DrawerCloseButton>
+          </DrawerHeader>
+          <DrawerBody style={{ paddingVertical: 42, paddingHorizontal: 34 }}>
+            <Box className="bg-zinc-950 flex flex-row w-full items-center rounded-lg">
+              <AntDesign
+                name="search1"
+                size={16}
+                color="gray"
+                className="p-3"
+              />
+              <Textarea className="flex-1 h-full border-0 py-1">
+                <TextareaInput
+                  placeholder="Search client"
+                  value={searchClient}
+                  onChangeText={setSearchClient}
+                ></TextareaInput>
+              </Textarea>
+            </Box>
+            <Clients
+              clients={(clients ?? []).filter((client) =>
+                (client.first_name + " " + client.last_name)
+                  .toLowerCase()
+                  .includes(searchClient.toLowerCase())
+              )}
+            />
+          </DrawerBody>
+          <DrawerFooter />
+        </DrawerContent>
+      </Drawer>
     </ThemedView>
+  );
+}
+
+function Clients({ clients }: { clients: User[] }) {
+  return (
+    <ScrollView className="w-full">
+      <Box className="py-6 w-full gap-6">
+        {clients.map((client) => (
+          <Box
+            key={client.id}
+            className="w-full flex flex-row gap-4 items-center"
+          >
+            <Avatar
+              firstName={client.first_name}
+              lastName={client.last_name}
+              size={48}
+            />
+            <Box className="flex flex-col justify-between">
+              <Text className="text-lg font-semibold">
+                {client.first_name} {client.last_name}
+              </Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </ScrollView>
   );
 }
