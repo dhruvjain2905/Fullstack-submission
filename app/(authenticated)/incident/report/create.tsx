@@ -56,57 +56,6 @@ export default function CreatePage() {
           ? clientCaseManagers[0].case_manager_id
           : null;
 
-      // If no case manager is assigned, find one
-      if (!caseManagerId) {
-        const { data: roles } = await supabase
-          .from("users")
-          .select("role")
-          .limit(10);
-
-        console.log(
-          "Available roles:",
-          roles?.map((r) => r.role)
-        );
-
-        const caseManagerRoleValue = "CASE_MANAGER";
-
-        const { data: caseManagers, error: cmError } = await supabase
-          .from("users")
-          .select("id")
-          .eq("role", caseManagerRoleValue)
-          .limit(1);
-
-        if (cmError) {
-          console.error("Error fetching case managers:", cmError);
-          throw cmError;
-        }
-
-        console.log("Found case managers:", caseManagers);
-
-        if (!caseManagers || caseManagers.length === 0) {
-          throw new Error("No case manager available");
-        }
-
-        // Use the first available case manager
-        caseManagerId = caseManagers[0].id;
-
-        // Create relationship in client_case_managers
-        const { error: relationError } = await supabase
-          .from("client_case_managers")
-          .insert({
-            client_id: user.id,
-            case_manager_id: caseManagerId,
-          });
-
-        if (relationError) {
-          console.error(
-            "Error creating client-case manager relationship:",
-            relationError
-          );
-          throw relationError;
-        }
-      }
-
       // Now create the case with the case manager ID
       console.log("Creating case with case manager ID:", caseManagerId);
       const { data: caseData, error: caseError } = await supabase
