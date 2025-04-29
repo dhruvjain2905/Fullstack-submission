@@ -3,29 +3,28 @@ import { Button, ButtonText } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
 import { useAuth } from "@/hooks/AuthContext";
 import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 // import { Link, LinkText } from "@/components/ui/link";
 import { Alert, View } from "react-native";
+import { useAsyncFn } from "react-use";
 
 export default function SignInPage() {
   const router = useRouter();
   const { signIn, user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const handleSignIn = async () => {
+  const [handleSignInState, handleSignInFn] = useAsyncFn(async () => {
     try {
-      setIsLoading(true);
-
       if (!email || !password) {
         throw new Error("Please fill in all fields");
       }
@@ -50,10 +49,8 @@ export default function SignInPage() {
       }
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to sign in");
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, [email, password, signIn, router]);
 
   return (
     <CenteredScrollView>
@@ -61,68 +58,70 @@ export default function SignInPage() {
         <Image
           source={require("/assets/images/icv-logo.png")}
           alt="Logo"
-          className="w-24 h-24 mb-6"
+          className="w-28 h-28 mb-6"
         />
         <Text className="text-2xl font-bold text-white text-center mb-6">
           Welcome Back!
         </Text>
 
-        <View className="w-full mb-4">
-          <Text className="font-medium text-white mb-2">Email</Text>
-          <Input
-            size="md"
-            variant="outline"
-            className="bg-black h-16 rounded-xl focus:outline-none"
-          >
-            <InputField
-              placeholder="example@gmail.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-            />
-          </Input>
-        </View>
+        <VStack className="w-full gap-6">
+          <View className="w-full">
+            <Text className="font-medium text-white mb-2">Email</Text>
+            <Input
+              size="md"
+              variant="outline"
+              className="bg-black h-16 focus:outline-none"
+            >
+              <InputField
+                placeholder="example@gmail.com"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+              />
+            </Input>
+          </View>
 
-        <View className="w-full mb-8 relative">
-          <Text className="font-medium text-white mb-2">
-            Enter your password
-          </Text>
-          <Input
-            size="md"
-            variant="outline"
-            className="bg-black h-16 rounded-xl focus:outline-none"
-          >
-            <InputField
-              value={password}
-              onChangeText={setPassword}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              secureTextEntry
-            />
-          </Input>
-        </View>
+          <View className="w-full relative">
+            <Text className="font-medium text-white mb-2">
+              Enter your password
+            </Text>
+            <Input
+              size="md"
+              variant="outline"
+              className="bg-black focus:outline-none"
+            >
+              <InputField
+                value={password}
+                onChangeText={setPassword}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                secureTextEntry
+              />
+            </Input>
+          </View>
 
-        <Button
-          className="w-full h-16 bg-cyan-800 mb-4 rounded-xl"
-          size="md"
-          action="positive"
-          onPress={handleSignIn}
-        >
-          <ButtonText className="text-white">
-            {isLoading ? "Signing in..." : "Log In"}
-          </ButtonText>
-        </Button>
-        <Text className="text-sm text-center">
-          Don't have an account yet?{" "}
-          <Text
-            onPress={() => router.replace("/sign-up")}
-            className="text-sm underline"
+          <Button
+            className="w-full mt-6"
+            action="primary"
+            onPress={handleSignInFn}
+            disabled={handleSignInState.loading}
           >
-            Sign Up
+            <ButtonText className="text-white">
+              {handleSignInState.loading ? "Loading..." : "Log In"}
+            </ButtonText>
+          </Button>
+          <Text className="text-sm text-center">
+            Don't have an account yet?{" "}
+            <Text
+              onPress={() => router.replace("/sign-up")}
+              className="text-sm underline"
+            >
+              Sign Up
+            </Text>
           </Text>
-        </Text>
+        </VStack>
       </View>
     </CenteredScrollView>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { createButton } from "@gluestack-ui/button";
 import type { VariantProps } from "@gluestack-ui/nativewind-utils";
+import { cn } from "@gluestack-ui/nativewind-utils/cn";
 import { tva } from "@gluestack-ui/nativewind-utils/tva";
 import { withStates } from "@gluestack-ui/nativewind-utils/withStates";
 import {
@@ -121,6 +122,14 @@ cssInterop(PrimitiveIcon, {
   },
 });
 
+const buttonSizes = {
+  xs: "px-4 h-10",
+  sm: "px-5 h-14",
+  md: "px-6 h-16",
+  lg: "px-7 h-18",
+  xl: "px-7 h-18",
+};
+
 const buttonStyle = tva({
   base: "group/button rounded-lg bg-primary-500 flex-row items-center justify-center data-[focus-visible=true]:web:outline-none data-[focus-visible=true]:web:ring-2 data-[disabled=true]:opacity-40 gap-2",
   variants: {
@@ -143,12 +152,10 @@ const buttonStyle = tva({
       solid: "",
     },
 
-    size: {
-      xs: "px-3.5 h-8",
-      sm: "px-4 h-10",
-      md: "px-5 h-14",
-      lg: "px-6 h-16",
-      xl: "px-7 h-18",
+    size: buttonSizes,
+
+    disabled: {
+      true: "opacity-40",
     },
   },
   compoundVariants: [
@@ -212,10 +219,10 @@ const buttonTextStyle = tva({
       solid: "",
     },
     size: {
-      xs: "text-xs",
-      sm: "text-sm",
-      md: "text-base",
-      lg: "text-lg",
+      xs: "text-sm",
+      sm: "text-base",
+      md: "text-lg",
+      lg: "text-xl",
       xl: "text-xl",
     },
   },
@@ -326,7 +333,7 @@ const defaultColors: Record<string, [string, string]> = {
   primary: ["#2d6a88", "#5185A0"],
   positive: ["#10B981", "#059669"],
   negative: ["#EF4444", "#DC2626"],
-  default: ["#E5E7EB", "#D1D5DB"],
+  default: ["#333333", "#333333"],
 };
 
 type IButtonProps = Omit<
@@ -342,25 +349,42 @@ const Button = React.forwardRef<
   IButtonProps
 >(
   (
-    { className, variant = "solid", size = "md", action = "primary", ...props },
+    {
+      className,
+      variant = "solid",
+      size = "md",
+      action = "primary",
+      disabled = false,
+      children,
+      ...props
+    },
     ref
   ) => {
     const colors = defaultColors[action as string] || defaultColors["default"];
 
     return (
-      <LinearGradient
-        colors={colors}
-        start={[0, 0]}
-        end={[1, 1]}
-        className={buttonStyle({ variant, size, action, class: className })}
+      <UIButton
+        ref={ref}
+        {...props}
+        className={cn(
+          buttonStyle({ variant, size, action, disabled, class: className }),
+          "px-0 overflow-hidden"
+        )}
+        //className="flex-row items-center justify-center w-full h-full"
+        context={{ variant, size, action }}
       >
-        <UIButton
-          ref={ref}
-          {...props}
-          className="flex-row items-center justify-center w-full h-full"
-          context={{ variant, size, action }}
-        />
-      </LinearGradient>
+        <LinearGradient
+          colors={colors}
+          start={[0, 0]}
+          end={[1, 1]}
+          className={cn(
+            "w-full h-full flex items-center justify-center",
+            buttonSizes[size]
+          )}
+        >
+          {children}
+        </LinearGradient>
+      </UIButton>
     );
   }
 );

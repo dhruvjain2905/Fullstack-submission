@@ -26,6 +26,7 @@ export default function Profile() {
   const [hasEditedDateOfBirth, setHasEditedDateOfBirth] = useState(false);
   const [hasEditedEmergencyContact, setHasEditedEmergencyContact] =
     useState(false);
+
   const userService = new UserService();
 
   useEffect(() => {
@@ -210,7 +211,7 @@ export default function Profile() {
         </Box>
 
         <View className="w-96 items-center mt-6">
-          <View className="w-11/12 mb-4">
+          <View className="w-full mb-4">
             <Text className="font-small text-white mb-2">Email</Text>
             <Input
               size="md"
@@ -228,7 +229,7 @@ export default function Profile() {
             </Input>
           </View>
 
-          <View className="w-11/12 mb-4 relative">
+          <View className="w-full mb-4 relative">
             <Text className="font-small text-white mb-2">
               Enter your password
             </Text>
@@ -248,7 +249,7 @@ export default function Profile() {
             </Input>
           </View>
 
-          <View className="w-11/12 mb-4 relative">
+          <View className="w-full mb-4 relative">
             <Text className="font-small text-white mb-2">Date of Birth</Text>
             <Input
               size="md"
@@ -281,7 +282,7 @@ export default function Profile() {
             </Input>
           </View>
 
-          <View className="w-11/12 mb-4 relative">
+          <View className="w-full mb-4 relative">
             <Text className="font-small text-white mb-2">
               Emergency Contact
             </Text>
@@ -305,7 +306,7 @@ export default function Profile() {
           </View>
 
           <Button
-            className="w-11/12 h-12 mb-4 mt-7"
+            className="w-full h-12 mb-4 mt-7"
             size="md"
             onPress={handleSave}
             disabled={isLoading}
@@ -316,7 +317,7 @@ export default function Profile() {
           </Button>
 
           <Button
-            action="negative"
+            action="default"
             size="sm"
             onPress={() => {
               signOut();

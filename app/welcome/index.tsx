@@ -24,25 +24,18 @@ export default function WelcomePage() {
             <Image
               source={require("/assets/images/icv-logo.png")}
               alt="Logo"
-              className="w-32 h-32 mb-16"
+              className="w-36 h-36 mb-8"
             />
+
             <Text className="text-2xl font-bold text-center mb-8">
               Welcome, let's get started
             </Text>
 
-            <Button
-              className="mb-6 h-16 w-full rounded-xl"
-              size="xl"
-              onPress={signUpPush}
-            >
+            <Button className="mb-6 w-full" onPress={signUpPush}>
               <ButtonText className="text-white">Sign Up</ButtonText>
             </Button>
 
-            <Button
-              className="mb-6 h-16 w-full rounded-xl"
-              size="xl"
-              onPress={logInPush}
-            >
+            <Button className="mb-6 w-full" onPress={logInPush}>
               <ButtonText className="text-white">Log In</ButtonText>
             </Button>
           </View>
