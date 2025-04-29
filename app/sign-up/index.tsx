@@ -4,14 +4,16 @@ import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useAsyncFn } from "@/hooks/useAsyncFn";
 import UserService from "@/lib/services/user-service";
 import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, Image, View } from "react-native";
-import { useAsyncFn } from "react-use";
 import { AuthService } from "../../lib/services/auth-service";
+
 const authService = new AuthService();
+const userService = new UserService();
 
 const SignUp: React.FC = () => {
   const router = useRouter();
@@ -21,8 +23,6 @@ const SignUp: React.FC = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState<UserRole>(UserRole.CLIENT);
-
-  const userService = new UserService();
 
   const [handleSignUpState, handleSignUpFn] = useAsyncFn(async () => {
     if (password !== confirmPassword) {
