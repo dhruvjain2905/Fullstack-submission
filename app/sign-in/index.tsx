@@ -1,3 +1,4 @@
+import CenteredScrollView from "@/components/CenteredScrollView";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { Input, InputField } from "@/components/ui/input";
@@ -7,7 +8,7 @@ import { UserRole } from "@/lib/types/user";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 // import { Link, LinkText } from "@/components/ui/link";
-import { Alert, SafeAreaView, View } from "react-native";
+import { Alert, View } from "react-native";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -53,8 +54,8 @@ export default function SignInPage() {
   };
 
   return (
-    <SafeAreaView className="bg-neutral-900 flex-1 justify-center items-center">
-      <View className="w-96 items-center">
+    <CenteredScrollView>
+      <View className="w-96 items-center pt-12 pb-12">
         <Image
           source={require("/assets/images/icv-logo.png")}
           alt="Logo"
@@ -121,6 +122,6 @@ export default function SignInPage() {
           </Text>
         </Text>
       </View>
-    </SafeAreaView>
+    </CenteredScrollView>
   );
 }
