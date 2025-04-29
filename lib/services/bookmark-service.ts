@@ -2,7 +2,7 @@ import { supabase } from "../supabase";
 
 export interface BookmarkWithResource {
   resource_id: string;
-  resources: {
+  resource: {
     title: string;
     content: string;
     url: string;

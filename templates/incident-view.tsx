@@ -1,15 +1,14 @@
+import BookmarkCard from "@/components/BookmarkCard";
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
-import { Icon } from "@/components/ui/icon";
 import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import { Resource } from "@/lib/types/resource";
-import { useRouter } from "expo-router";
-import { Bookmark, Info, Link2 } from "lucide-react-native";
 import React from "react";
 import { ScrollView } from "react-native";
 
@@ -26,7 +25,7 @@ export default function InterfaceTemplate({
   resources,
   isLoading = false,
 }: InterfaceTemplateProps) {
-  const router = useRouter();
+  const { savedItemIds, toggleBookmark } = useBookmarks();
 
   const caseData = {
     time: date,
@@ -100,37 +99,46 @@ export default function InterfaceTemplate({
           </Box>
 
           {/* Resource Cards */}
-          {caseData.resources.map((resource) => (
-            <Box
-              key={resource.id}
-              className="mx-8 mb-4 border border-gray-700 rounded-lg px-5 py-6 bg-background-BGGray"
-            >
-              <HStack className="gap-6 w-72">
-                <Icon
-                  as={Bookmark}
-                  size="xl"
-                  color="white"
-                  className="stroke-1 mt-1"
-                />
-                <VStack className="gap-3 w-full">
-                  <Heading className="text-white text-lg font-normal">
-                    {resource.title}
-                  </Heading>
-                  <HStack className="items-start gap-2">
-                    <Icon as={Info} size="xs" className="mt-1" />
-                    <Text className="text-gray-400 text-xs font-normal flex-1">
-                      {resource.content}
-                    </Text>
-                  </HStack>
-                  <HStack className="items-center gap-2">
-                    <Icon as={Link2} size="xs" color="#3b82f6" />
-                    <Text className="text-blue-500 text-xs font-normal">
-                      {resource.url}
-                    </Text>
-                  </HStack>
-                </VStack>
-              </HStack>
-            </Box>
+          {caseData.resources.map((resource, i) => (
+            <BookmarkCard
+              key={i}
+              item={{
+                resource_id: resource.id,
+                resource,
+                isSaved: savedItemIds.includes(resource.id),
+              }}
+              onToggle={toggleBookmark}
+            />
+            // <Box
+            //   key={resource.id}
+            //   className="mx-8 mb-4 border border-gray-700 rounded-lg px-5 py-6 bg-background-BGGray"
+            // >
+            //   <HStack className="gap-6 w-72">
+            //     <Icon
+            //       as={Bookmark}
+            //       size="xl"
+            //       color="white"
+            //       className="stroke-1 mt-1"
+            //     />
+            //     <VStack className="gap-3 w-full">
+            //       <Heading className="text-white text-lg font-normal">
+            //         {resource.title}
+            //       </Heading>
+            //       <HStack className="items-start gap-2">
+            //         <Icon as={Info} size="xs" className="mt-1" />
+            //         <Text className="text-gray-400 text-xs font-normal flex-1">
+            //           {resource.content}
+            //         </Text>
+            //       </HStack>
+            //       <HStack className="items-center gap-2">
+            //         <Icon as={Link2} size="xs" color="#3b82f6" />
+            //         <Text className="text-blue-500 text-xs font-normal">
+            //           {resource.url}
+            //         </Text>
+            //       </HStack>
+            //     </VStack>
+            //   </HStack>
+            // </Box>
           ))}
         </ScrollView>
       </SafeAreaView>
