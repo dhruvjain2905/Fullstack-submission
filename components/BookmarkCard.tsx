@@ -1,6 +1,6 @@
 import { BookmarkWithResource } from "@/lib/services/bookmark-service";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { Info, Link2 } from "lucide-react-native";
+import { Link2 } from "lucide-react-native";
 import { Linking } from "react-native";
 import { Box } from "./ui/box";
 import { Heading } from "./ui/heading";
@@ -29,10 +29,10 @@ export default function BookmarkCard({
     >
       <Box
         key={item.resource_id}
-        className="mx-4 mb-4 border border-gray-700 rounded-lg px-5 py-6 bg-background-BGGray"
+        className="mb-4 border border-neutral-700 rounded-lg pr-4 bg-background-BGGray"
       >
-        <HStack className="gap-6 w-72">
-          <Pressable onPress={() => onToggle(item.resource_id)}>
+        <HStack className="w-72">
+          <Pressable onPress={() => onToggle(item.resource_id)} className="p-4">
             {item.isSaved ? (
               <MaterialIcons
                 name="bookmark"
@@ -49,12 +49,11 @@ export default function BookmarkCard({
               />
             )}
           </Pressable>
-          <VStack className="gap-3 w-full">
+          <VStack className="gap-3 w-full py-4">
             <Heading className="text-white text-lg font-normal">
               {item.resource.title}
             </Heading>
             <HStack className="items-start gap-2">
-              <Icon as={Info} size="xs" className="mt-1" />
               <Text className="text-gray-400 text-xs font-normal flex-auto pr-5">
                 {item.resource.content}
               </Text>

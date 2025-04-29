@@ -65,17 +65,9 @@ export default function InterfaceTemplate({
           </Box>
 
           {/* Case manager card */}
-          <Box className="mx-8 mt-4 border border-gray-700 rounded-lg px-7 py-5">
+          <Box className="mx-8 mt-4 border border-neutral-700 rounded-lg px-7 py-5">
             <HStack className="justify-between items-center">
               <VStack className="gap-2">
-                <HStack className="bg-background-Gray1 items-center rounded-xl px-2 py-0.5 w-16 gap-1">
-                  <Box
-                    className={`w-1 h-1 rounded-full ${caseData.caseManager.isActive ? "bg-green-500" : "bg-gray-500"}`}
-                  />
-                  <Text className="text-white text-xs font-normal">
-                    {caseData.caseManager.isActive ? "Active" : "Inactive"}
-                  </Text>
-                </HStack>
                 <Text className="text-white text-lg font-normal">
                   {caseData.caseManager.name}
                 </Text>
@@ -83,8 +75,8 @@ export default function InterfaceTemplate({
                   {caseData.caseManager.role}
                 </Text>
               </VStack>
-              <Button className="rounded-md w-16 px-1 h-9">
-                <Text className="text-white text-xs text-center font-normal">
+              <Button className="rounded-md w-20 px-1 h-10">
+                <Text className="text-white text-sm text-center font-normal">
                   Chat
                 </Text>
               </Button>
@@ -92,54 +84,24 @@ export default function InterfaceTemplate({
           </Box>
 
           {/* Suggested Resources */}
-          <Box className="px-8 mt-12 mb-5">
-            <Heading className="text-white text-xl font-medium">
+          <Box className="px-8 mt-8">
+            <Heading className="text-white text-xl font-medium mb-4">
               Suggested Resources
             </Heading>
-          </Box>
 
-          {/* Resource Cards */}
-          {caseData.resources.map((resource, i) => (
-            <BookmarkCard
-              key={i}
-              item={{
-                resource_id: resource.id,
-                resource,
-                isSaved: savedItemIds.includes(resource.id),
-              }}
-              onToggle={toggleBookmark}
-            />
-            // <Box
-            //   key={resource.id}
-            //   className="mx-8 mb-4 border border-gray-700 rounded-lg px-5 py-6 bg-background-BGGray"
-            // >
-            //   <HStack className="gap-6 w-72">
-            //     <Icon
-            //       as={Bookmark}
-            //       size="xl"
-            //       color="white"
-            //       className="stroke-1 mt-1"
-            //     />
-            //     <VStack className="gap-3 w-full">
-            //       <Heading className="text-white text-lg font-normal">
-            //         {resource.title}
-            //       </Heading>
-            //       <HStack className="items-start gap-2">
-            //         <Icon as={Info} size="xs" className="mt-1" />
-            //         <Text className="text-gray-400 text-xs font-normal flex-1">
-            //           {resource.content}
-            //         </Text>
-            //       </HStack>
-            //       <HStack className="items-center gap-2">
-            //         <Icon as={Link2} size="xs" color="#3b82f6" />
-            //         <Text className="text-blue-500 text-xs font-normal">
-            //           {resource.url}
-            //         </Text>
-            //       </HStack>
-            //     </VStack>
-            //   </HStack>
-            // </Box>
-          ))}
+            {/* Resource Cards */}
+            {caseData.resources.map((resource, i) => (
+              <BookmarkCard
+                key={i}
+                item={{
+                  resource_id: resource.id,
+                  resource,
+                  isSaved: savedItemIds.includes(resource.id),
+                }}
+                onToggle={toggleBookmark}
+              />
+            ))}
+          </Box>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
