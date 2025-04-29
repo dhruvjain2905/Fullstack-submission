@@ -42,8 +42,10 @@ export default function SignInPage() {
       const role = await signIn(email, password);
 
       if (role === UserRole.CASE_MANAGER) {
+        router.dismissAll();
         router.replace("/case-manager/home");
       } else {
+        router.dismissAll();
         router.replace("/client/home");
       }
     } catch (error: any) {
