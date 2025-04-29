@@ -17,17 +17,18 @@ export function useBookmarks() {
     if (!user?.id) return;
     bookmarkService
       .getBookmarksByUserId(user.id)
-      .then((data) => setSavedItems(data.map((b) => ({ ...b, isSaved: true }))))
+      .then((data) => {
+        setSavedItemIds(data.map((b) => b.resource_id));
+        setSavedItems(data.map((b) => ({ ...b, isSaved: true })));
+      })
       .catch((e) => console.error("Failed to fetch bookmarks:", e));
-  }, [user?.id, savedItemIds]);
+  }, [user?.id]);
 
   const toggleBookmark = useCallback(
     async (resourceId: string) => {
       if (!user) return;
 
-      const currentlySaved = savedItems.find(
-        (b) => b.resource_id === resourceId
-      )?.isSaved;
+      const currentlySaved = savedItemIds.includes(resourceId);
 
       try {
         if (currentlySaved) {
@@ -41,7 +42,7 @@ export function useBookmarks() {
         console.error("Bookmark toggle failed:", e);
       }
     },
-    [user, savedItems]
+    [user, savedItems, savedItemIds]
   );
 
   return { savedItemIds, savedItems, toggleBookmark };

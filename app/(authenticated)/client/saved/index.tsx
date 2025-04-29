@@ -11,7 +11,7 @@ import React from "react";
 import { ScrollView } from "react-native";
 
 const SavedResources = () => {
-  const { savedItems, toggleBookmark } = useBookmarks();
+  const { savedItems, savedItemIds, toggleBookmark } = useBookmarks();
 
   return (
     <ThemedView className="flex-1">
@@ -34,7 +34,14 @@ const SavedResources = () => {
             ) : (
               <VStack className="flex flex-col space-y-3">
                 {savedItems.map((item, i) => (
-                  <BookmarkCard key={i} item={item} onToggle={toggleBookmark} />
+                  <BookmarkCard
+                    key={i}
+                    item={{
+                      ...item,
+                      isSaved: savedItemIds.includes(item.resource_id),
+                    }}
+                    onToggle={toggleBookmark}
+                  />
                 ))}
               </VStack>
             )}
