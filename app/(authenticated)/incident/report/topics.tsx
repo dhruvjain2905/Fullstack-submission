@@ -74,15 +74,21 @@ export default function TopicsPage() {
       </Box>
       <Pressable
         onPress={() => setDrawerOpen(true)}
-        onHoverIn={() => setHovered(true)}
-        onHoverOut={() => setHovered(false)}
         // base classes + hover‑state class
         className="p-4 bg-[#252525] color-white rounded-md mb-2"
       >
         <Text>Something's missing</Text>
       </Pressable>
 
-      <Link href="/incident/report/create" asChild>
+      <Link
+        href={{
+          pathname: "/incident/report/create",
+          params: {
+            selectedSituations: JSON.stringify(selectedSituations),
+          },
+        }}
+        asChild
+      >
         <Button className="absolute bottom-0 self-baseline mt-10">
           <ButtonText>Continue</ButtonText>
         </Button>
