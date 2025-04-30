@@ -2,21 +2,27 @@ import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import ResourceService from "@/lib/services/resource-service";
 import SituationService from "@/lib/services/situation-service";
+import { Case } from "@/lib/types/case";
 import { Resource } from "@/lib/types/resource";
 import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
+import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 
 interface IncidentGroupProps {
-  date: string;
+  caseDetails: Case;
   tags: string[];
 }
 
-export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
+export default function IncidentGroup({
+  caseDetails,
+  tags,
+}: IncidentGroupProps) {
   const router = useRouter();
   const situationService = new SituationService();
   const resourceService = new ResourceService();
+
   const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -68,9 +74,7 @@ export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
     router.push({
       pathname: "/(authenticated)/incident/view",
       params: {
-        date,
-        tags: JSON.stringify(tags),
-        resources: JSON.stringify(resources),
+        id: caseDetails.id,
       },
     });
   };
@@ -81,9 +85,15 @@ export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
       className="mb-4 w-full"
       activeOpacity={0.7}
     >
-      <Box className="bg-neutral-800 rounded-xl p-4 w-full">
+      <Box className="bg-neutral-800 rounded-xl p-4 w-full border border-neutral-700">
         <Box className="flex-row justify-between items-center mb-4">
-          <Text className="text-white text-xl">{date}</Text>
+          <Text className="text-white text-xl">
+            {DateTime.fromISO(caseDetails.created_at, {
+              zone: "utc",
+            })
+              .setZone(DateTime.local().zoneName)
+              .toLocaleString(DateTime.DATE_FULL)}
+          </Text>
           <Box className="flex-row items-center">
             {isLoading && (
               <ActivityIndicator
@@ -99,7 +109,7 @@ export default function IncidentGroup({ date, tags }: IncidentGroupProps) {
           {tags.map((tag, index) => (
             <Text
               key={index}
-              className="bg-[#2A3741] text-white px-4 py-2 rounded-full text-sm"
+              className="bg-background-blueGray text-white px-3.5 py-1 rounded-full text-xs border border-border-tag font-normal"
             >
               {tag}
             </Text>

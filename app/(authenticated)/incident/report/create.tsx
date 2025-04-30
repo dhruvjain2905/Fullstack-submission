@@ -77,6 +77,8 @@ export default function CreatePage() {
         if (situationError) throw situationError;
       }
 
+      await delay(2000);
+
       return { caseId, caseManagerId };
     },
     onSuccess: async ({ caseId, caseManagerId }) => {
@@ -87,8 +89,8 @@ export default function CreatePage() {
 
         // Step 2: Contact case manager
         setActiveStep(1);
-        Promise.all([
-          async () => {
+        await Promise.all([
+          (async () => {
             if (caseManagerId) {
               const titles = selectedSituations.map((s) => s.title).join(", ");
               await supabase.from("messages").insert({
@@ -97,14 +99,16 @@ export default function CreatePage() {
                 content: `New incident case created: ${caseId}. Situations: ${titles}. Client needs assistance.`,
               });
             }
-          },
-          async () => delay(2000),
+          })(),
+          delay(2000),
         ]);
+        setActiveStep(2);
 
         // Step 3: Gathering resources
-        setActiveStep(2);
         await delay(2000);
+        setActiveStep(3);
 
+        await delay(1000);
         router.dismissTo("/client/home");
         router.push(`/incident/view?id=${caseId}`);
       } catch (err: any) {
@@ -150,7 +154,7 @@ export default function CreatePage() {
                   <HStack space="md" className="flex items-center w-full">
                     <Box
                       className={cn(
-                        "flex items-center justify-center w-6 h-6 rounded-full",
+                        "flex items-center justify-center w-6 h-6 rounded-full transition-all",
                         isActive || isCompleted ? "bg-sky-500" : "bg-gray-600"
                       )}
                     >

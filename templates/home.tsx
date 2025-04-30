@@ -9,6 +9,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Grid, GridItem } from "@/components/ui/grid";
 import { Text } from "@/components/ui/text";
+import { Case } from "@/lib/types/case";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
 import { ActivityIndicator, ScrollView } from "react-native";
@@ -18,7 +19,7 @@ interface HomeTemplateProps {
   userName: string;
   isCaseManager: boolean;
   incidents: Array<{
-    date: string;
+    caseDetails: Case;
     tags: string[];
   }>;
   isLoading?: boolean;
@@ -81,7 +82,7 @@ export default function HomeTemplate({
               incidents.map((incident, index) => (
                 <IncidentGroup
                   key={index}
-                  date={incident.date}
+                  caseDetails={incident.caseDetails}
                   tags={incident.tags}
                 />
               ))
