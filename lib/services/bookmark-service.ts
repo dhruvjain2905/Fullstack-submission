@@ -2,7 +2,7 @@ import { supabase } from "../supabase";
 
 export interface BookmarkWithResource {
   resource_id: string;
-  resources: {
+  resource: {
     title: string;
     content: string;
     url: string;
@@ -32,7 +32,7 @@ export default class BookmarkService {
       const match = resData!.find((r) => r.id === b.resource_id)!;
       return {
         resource_id: b.resource_id,
-        resources: {
+        resource: {
           title: match.title,
           content: match.content,
           url: match.url,
