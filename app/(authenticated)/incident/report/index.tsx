@@ -1,5 +1,4 @@
 import { Button, ButtonText } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import IncidentReportPage from "@/templates/incident-report-page";
 import { router } from "expo-router";
@@ -63,12 +62,8 @@ export default function IncidentPage() {
           onChangeText={setIncident}
         />
       </Textarea>
-      <Button size="lg" onPress={handleIncidents}>
-        {loading ? (
-          <Spinner color="white" size="small" />
-        ) : (
-          <ButtonText>Help me →</ButtonText>
-        )}
+      <Button onPress={handleIncidents} disabled={loading}>
+        <ButtonText>Continue</ButtonText>
       </Button>
     </IncidentReportPage>
   );
