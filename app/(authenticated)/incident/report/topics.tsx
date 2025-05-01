@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import IncidentReportPage from "@/templates/incident-report-page";
 import { Link, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 export default function TopicsPage() {
   const [situations, setSituations] = useState<{ id: number; title: string }[]>(
@@ -60,26 +60,37 @@ export default function TopicsPage() {
       overline="Don’t worry, we can help."
       title="Is this what’s happening?"
     >
-      <Box className="">
-        {selectedSituations.map((situation) => (
-          <Box
-            className="p-4 bg-[#252525] color-white rounded-md mb-2"
-            key={situation.id}
-          >
-            <Text>{situation.title}</Text>
-            {/* <BadgeIcon
-            /> */}
-          </Box>
-        ))}
-      </Box>
-      <Pressable
-        onPress={() => setDrawerOpen(true)}
-        // base classes + hover‑state class
-        className="p-4 bg-[#252525] color-white rounded-md mb-2"
+      <ScrollView style={{
+          width: '80%',
+          marginBottom: 100,
+          alignSelf: 'center',      // centers the ScrollView itself
+        }}
+        contentContainerStyle={{
+          justifyContent: 'center', // vertical centering
+          alignItems: 'center',     // horizontal centering of children
+        }}
       >
-        <Text>Something's missing</Text>
-      </Pressable>
-
+        <Box className="justify-center items-center mb-4">
+          {selectedSituations.map((situation) => (
+            <Pressable
+              key={situation.id}
+              className="flex flex-row justify-between p-4 bg-[#252525] color-white rounded-md mb-2 w-full"
+              onPress={() => handleSituationSelect(situation)}
+            >
+              <Text className="pr-4">{situation.title}</Text>
+              <Text className="align-middle">–</Text>
+            </Pressable>
+          ))}
+        </Box>
+        <Pressable
+          onPress={() => setDrawerOpen(true)}
+          // base classes + hover‑state class
+          className="flex flex-row justify-between p-4 bg-neutral-700 color-white rounded-md mb-2 w-full"
+        >
+          <Text>Something's missing</Text>
+          <Text>+</Text>
+        </Pressable>
+      </ScrollView>
       <Link
         href={{
           pathname: "/incident/report/create",
@@ -105,7 +116,11 @@ export default function TopicsPage() {
           <Text className="text-xl font-semibold mb-4">
             Select Situation(s)
           </Text>
-          <ScrollView className="display-flex flex-wrap">
+          <ScrollView style={{
+              width: '95%',
+              alignSelf: 'center',      // centers the ScrollView itself
+            }}
+            className="display-flex flex-wrap">
             {loading ? (
               <Text>Loading...</Text>
             ) : (
