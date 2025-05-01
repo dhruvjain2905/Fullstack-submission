@@ -1,6 +1,5 @@
 import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
-import { Button } from "@/components/ui/button";
 import LinearGradient from "@/components/ui/linear-gradient";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
@@ -264,12 +263,14 @@ export default function Messaging({ recipientId }: MessagingProps) {
                 }}
                 placeholderTextColor="#737373"
               ></TextareaInput>
-              <TouchableOpacity>
+
+              {/* Uncomment if you want to add an image upload button */}
+              {/* <TouchableOpacity>
                 <Feather name="image" size={22} color="white" />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </Textarea>
 
-            <Box
+            <TouchableOpacity
               style={{
                 width: 50,
                 height: 50,
@@ -279,22 +280,10 @@ export default function Messaging({ recipientId }: MessagingProps) {
                 alignItems: "center",
                 overflow: "hidden",
               }}
+              onPress={handleSendMessage}
             >
-              <Button
-                variant="link"
-                onPress={handleSendMessage}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  padding: 0,
-                  backgroundColor: "#626262",
-                }}
-              >
-                <Feather name="send" size={22} color="white" />
-              </Button>
-            </Box>
+              <Feather name="send" size={22} color="white" />
+            </TouchableOpacity>
           </Box>
         </VStack>
       </SafeAreaView>

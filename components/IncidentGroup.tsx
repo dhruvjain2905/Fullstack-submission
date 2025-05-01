@@ -19,11 +19,13 @@ import { useAuth } from "@/hooks/AuthContext";
 interface IncidentGroupProps {
   caseDetails: Case;
   tags: string[];
+  isCaseManager?: boolean;
 }
 
 export default function IncidentGroup({
   caseDetails,
   tags,
+  isCaseManager = false,
 }: IncidentGroupProps) {
   const router = useRouter();
   const situationService = new SituationService();
@@ -73,9 +75,8 @@ export default function IncidentGroup({
       // Step 1: Get situation IDs for each tag
       const clientID = caseDetails.client_id;
       const clientDetails = userService.getUserById(clientID);
-      const actualName = `${(await clientDetails).first_name} ${(await clientDetails).last_name}`
+      const actualName = `${(await clientDetails).first_name} ${(await clientDetails).last_name}`;
       setName(actualName);
-
     } catch (error) {
       console.error("Error fetching name:", error);
       setName("");
@@ -129,6 +130,7 @@ export default function IncidentGroup({
       pathname: "/(authenticated)/incident/view",
       params: {
         id: caseDetails.id,
+        isCaseManager: String(isCaseManager),
       },
     });
   };
@@ -188,16 +190,11 @@ export default function IncidentGroup({
             >
               {tag}
             </Text>
-
           ))}
         </View>
 
         <View className="mt-5 pl-2">
-        <Text>
-
-          {name}
-
-        </Text>
+          <Text>{name}</Text>
         </View>
       </Box>
     </TouchableOpacity>

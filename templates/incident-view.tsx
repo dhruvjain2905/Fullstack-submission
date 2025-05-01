@@ -18,12 +18,14 @@ interface InterfaceTemplateProps {
   caseDetails: Case;
   tags: string[];
   resources: Resource[];
+  isCaseManager?: boolean;
 }
 
 export default function InterfaceTemplate({
   caseDetails,
   tags,
   resources,
+  isCaseManager = false,
 }: InterfaceTemplateProps) {
   const { savedItemIds, toggleBookmark } = useBookmarks();
 
@@ -90,6 +92,7 @@ export default function InterfaceTemplate({
                   isSaved: savedItemIds.includes(resource.id),
                 }}
                 onToggle={toggleBookmark}
+                isCaseManager={isCaseManager}
               />
             ))}
           </Box>
