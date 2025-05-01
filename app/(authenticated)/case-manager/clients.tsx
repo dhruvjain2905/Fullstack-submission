@@ -22,7 +22,7 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { ScrollView, TouchableOpacity } from "react-native";
+import { Alert, ScrollView, TouchableOpacity } from "react-native";
 
 export default function AllClientsPage() {
   const { user } = useAuth();
@@ -54,31 +54,66 @@ export default function AllClientsPage() {
   );
 
   const handleAddClient = async (client: User) => {
-    try {
-      await userService.assignClientToCaseManager({
-        client_id: client.id,
-        case_manager_id: caseManagerId,
-      });
+    Alert.alert(
+      "Add Client",
+      `Are you sure you want to add ${client.first_name} ${client.last_name} to your clients?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Add",
+          onPress: async () => {
+            try {
+              await userService.assignClientToCaseManager({
+                client_id: client.id,
+                case_manager_id: caseManagerId,
+              });
 
-      queryClient.invalidateQueries({ queryKey: ["clients", caseManagerId] });
-      queryClient.invalidateQueries({ queryKey: ["allClients"] });
-    } catch (error) {
-      console.error("Error adding client:", error);
-    }
+              queryClient.invalidateQueries({
+                queryKey: ["clients", caseManagerId],
+              });
+              queryClient.invalidateQueries({ queryKey: ["allClients"] });
+            } catch (error) {
+              console.error("Error adding client:", error);
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleRemoveClient = async (client: User) => {
-    try {
-      await userService.removeClientFromCaseManager({
-        client_id: client.id,
-        case_manager_id: caseManagerId,
-      });
+    Alert.alert(
+      "Remove Client",
+      `Are you sure you want to remove ${client.first_name} ${client.last_name} from your clients?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await userService.removeClientFromCaseManager({
+                client_id: client.id,
+                case_manager_id: caseManagerId,
+              });
 
-      queryClient.invalidateQueries({ queryKey: ["clients", caseManagerId] });
-      queryClient.invalidateQueries({ queryKey: ["allClients"] });
-    } catch (error) {
-      console.error("Error removing client:", error);
-    }
+              queryClient.invalidateQueries({
+                queryKey: ["clients", caseManagerId],
+              });
+              queryClient.invalidateQueries({ queryKey: ["allClients"] });
+            } catch (error) {
+              console.error("Error removing client:", error);
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (

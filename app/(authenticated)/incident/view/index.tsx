@@ -1,5 +1,6 @@
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
+import { useAuth } from "@/hooks/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { Resource } from "@/lib/types/resource";
 import InterfaceTemplate from "@/templates/incident-view";
@@ -8,6 +9,8 @@ import { useLocalSearchParams } from "expo-router";
 
 export default function IncidentView() {
   const { id } = useLocalSearchParams();
+
+  const { user } = useAuth();
 
   const {
     data: caseDataWithTags,
