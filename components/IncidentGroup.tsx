@@ -194,7 +194,7 @@ export default function IncidentGroup({
         </View>
 
         <View className="mt-5 pl-2">
-          <Text>{name}</Text>
+          {isCaseManager && <Text>{name}</Text>}
         </View>
       </Box>
     </TouchableOpacity>
