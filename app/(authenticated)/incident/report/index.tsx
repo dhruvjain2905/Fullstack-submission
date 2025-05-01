@@ -54,14 +54,14 @@ export default function IncidentPage() {
 
   return (
     <ThemedView className="flex-1">
-      <ScrollView>
+      <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
         <IncidentReportPage
           overline="First, take a deep breath."
           title="Tell us what’s going on."
         >
           <Textarea className="wb-4 mb-4 flex-1" size="lg">
             <TextareaInput
-              className="h-64"
+              className="flex-1"
               placeholder={`Someone is forcing me to do things I don’t want to do, and I don’t know how to get away.`}
               value={incident}
               onChangeText={setIncident}
