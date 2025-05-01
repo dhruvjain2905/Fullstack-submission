@@ -2,6 +2,8 @@ import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import ResourceService from "@/lib/services/resource-service";
 import SituationService from "@/lib/services/situation-service";
+import CaseService from "@/lib/services/case-service";
+import UserService from "@/lib/services/user-service";
 import { Case } from "@/lib/types/case";
 import { Resource } from "@/lib/types/resource";
 import { useRouter } from "expo-router";
@@ -22,13 +24,38 @@ export default function IncidentGroup({
   const router = useRouter();
   const situationService = new SituationService();
   const resourceService = new ResourceService();
+  const userService = new UserService();
 
   const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [name, setName] = useState<string>("");
+
 
   useEffect(() => {
     fetchResources();
   }, [tags]);
+
+  useEffect(() => {
+    fetchName();
+  }, [tags]);
+
+  const fetchName = async () => {
+    try {
+      setIsLoading(true);
+
+      // Step 1: Get situation IDs for each tag
+      const clientID = caseDetails.client_id;
+      const clientDetails = userService.getUserById(clientID);
+      const actualName = `${(await clientDetails).first_name} ${(await clientDetails).last_name}`
+      setName(actualName);
+
+    } catch (error) {
+      console.error("Error fetching name:", error);
+      setName("");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const fetchResources = async () => {
     try {
@@ -113,7 +140,16 @@ export default function IncidentGroup({
             >
               {tag}
             </Text>
+
           ))}
+        </View>
+
+        <View className="mt-5 pl-2">
+        <Text>
+
+          {name}
+
+        </Text>
         </View>
       </Box>
     </TouchableOpacity>
