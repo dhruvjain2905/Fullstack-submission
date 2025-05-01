@@ -3,19 +3,6 @@ import { vars } from "nativewind";
 
 export const config = {
   dark: vars({
-    "--color-primary-0": "130 130 130",
-    "--color-primary-50": "148 148 148",
-    "--color-primary-100": "158 158 158",
-    "--color-primary-200": "179 179 179",
-    "--color-primary-300": "199 199 199",
-    "--color-primary-400": "230 230 230",
-    "--color-primary-500": "240 240 240",
-    "--color-primary-600": "250 250 250",
-    "--color-primary-700": "252 252 252",
-    "--color-primary-800": "253 253 253",
-    "--color-primary-900": "253 252 252",
-    "--color-primary-950": "253 252 252",
-
     /* Secondary  */
     "--color-secondary-0": "11 12 12",
     "--color-secondary-50": "24 23 23",

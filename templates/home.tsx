@@ -9,16 +9,17 @@ import { ThemedView } from "@/components/ThemedView";
 import { Box } from "@/components/ui/box";
 import { Grid, GridItem } from "@/components/ui/grid";
 import { Text } from "@/components/ui/text";
+import { Case } from "@/lib/types/case";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
-import { ActivityIndicator, ScrollView } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface HomeTemplateProps {
   userName: string;
   isCaseManager: boolean;
   incidents: Array<{
-    date: string;
+    caseDetails: Case;
     tags: string[];
   }>;
   isLoading?: boolean;
@@ -38,8 +39,14 @@ export default function HomeTemplate({
       <SafeAreaView edges={["top"]}>
         <ScrollView className="size-full">
           <Box className="p-6 pt-12">
-            <Text className="text-4xl text-white mb-2">Welcome back,</Text>
-            <Text className="text-3xl text-cyan-500 mb-12">{userName}</Text>
+            <View className="w-full">
+              <Text className="text-4xl font-semibold text-white mb-2">
+                Welcome back,
+              </Text>
+              <Text className="text-4xl font-semibold text-primary mb-12">
+                {userName}
+              </Text>
+            </View>
 
             <Text className="text-2xl text-white mb-6">My Account</Text>
 
@@ -81,7 +88,7 @@ export default function HomeTemplate({
               incidents.map((incident, index) => (
                 <IncidentGroup
                   key={index}
-                  date={incident.date}
+                  caseDetails={incident.caseDetails}
                   tags={incident.tags}
                 />
               ))

@@ -16,7 +16,7 @@ export default function CircleButton({
 }: CircleButtonProps) {
   return (
     <TouchableOpacity
-      className="bg-neutral-800 rounded-3xl p-4 items-center"
+      className="bg-neutral-700 rounded-xl p-4 items-center"
       onPress={onClick}
     >
       <View className="mt-2">

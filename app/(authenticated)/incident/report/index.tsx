@@ -1,10 +1,9 @@
+import { ThemedView } from "@/components/ThemedView";
 import { Button, ButtonText } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import IncidentReportPage from "@/templates/incident-report-page";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ThemedView } from "@/components/ThemedView";
 import { ScrollView } from "react-native";
 
 export default function IncidentPage() {
@@ -61,18 +60,14 @@ export default function IncidentPage() {
         >
           <Textarea className="wb-4 mb-4 flex-1" size="lg">
             <TextareaInput
-              className="flex-1"
+              className="h-64 placeholder:text-neutral-500"
               placeholder={`Someone is forcing me to do things I don’t want to do, and I don’t know how to get away.`}
               value={incident}
               onChangeText={setIncident}
             />
           </Textarea>
-          <Button size="lg" onPress={handleIncidents}>
-            {loading ? (
-              <Spinner color="white" size="small" />
-            ) : (
-              <ButtonText>Help me →</ButtonText>
-            )}
+          <Button onPress={handleIncidents} disabled={loading}>
+            <ButtonText>Continue</ButtonText>
           </Button>
         </IncidentReportPage>
       </ScrollView>

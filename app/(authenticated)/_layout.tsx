@@ -16,7 +16,10 @@ export default function AuthLayout() {
         headerShown: true,
         headerTitle: "",
         headerBackTitle: "Back",
-        headerTintColor: "#06b6d4",
+        headerTintColor: "#4EA0C9",
+        headerTitleStyle: {
+          color: "#fff",
+        },
       }}
     />
   );

@@ -38,20 +38,37 @@ class UserService {
     return user;
   }
 
-  async assignClientToCaseManager(data: {
+  async assignClientToCaseManager({
+    client_id,
+    case_manager_id,
+  }: {
     client_id: string;
     case_manager_id: string;
-  }): Promise<void> {
-    const { error } = await supabase.from("client_case_managers").insert([
-      {
-        client_id: data.client_id,
-        case_manager_id: data.case_manager_id,
-      },
-    ]);
+  }) {
+    const { error } = await supabase
+      .from("client_case_managers")
+      .upsert([{ client_id, case_manager_id }], { onConflict: "client_id" });
 
     if (error) {
       throw new Error(
         `Failed to assign client to case manager: ${error.message}`
+      );
+    }
+  }
+
+  async removeClientFromCaseManager(data: {
+    client_id: string;
+    case_manager_id: string;
+  }): Promise<void> {
+    const { error } = await supabase
+      .from("client_case_managers")
+      .delete()
+      .eq("client_id", data.client_id)
+      .eq("case_manager_id", data.case_manager_id);
+
+    if (error) {
+      throw new Error(
+        `Failed to remove client from case manager: ${error.message}`
       );
     }
   }
@@ -80,6 +97,19 @@ class UserService {
     }
 
     return data.map((record) => record.users as unknown as User);
+  }
+
+  async getAllClients(): Promise<User[]> {
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("role", "CLIENT");
+
+    if (error) {
+      throw new Error(`Failed to get clients: ${error.message}`);
+    }
+
+    return data;
   }
 }
 export default UserService;
