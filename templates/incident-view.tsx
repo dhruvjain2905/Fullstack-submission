@@ -8,35 +8,24 @@ import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { Case } from "@/lib/types/case";
 import { Resource } from "@/lib/types/resource";
+import { DateTime } from "luxon";
 import React from "react";
 import { ScrollView } from "react-native";
 
 interface InterfaceTemplateProps {
-  date: string;
+  caseDetails: Case;
   tags: string[];
-  isLoading?: boolean;
   resources: Resource[];
 }
 
 export default function InterfaceTemplate({
-  date,
+  caseDetails,
   tags,
   resources,
-  isLoading = false,
 }: InterfaceTemplateProps) {
   const { savedItemIds, toggleBookmark } = useBookmarks();
-
-  const caseData = {
-    time: date,
-    caseOptions: tags,
-    caseManager: {
-      name: "First Last",
-      role: "Case manager",
-      isActive: true,
-    },
-    resources: resources,
-  };
 
   return (
     <ThemedView className="flex-1">
@@ -45,7 +34,11 @@ export default function InterfaceTemplate({
           {/* Today section */}
           <Box className="px-8 mt-12">
             <Heading className="text-white text-2xl font-medium">
-              {date}
+              {DateTime.fromISO(caseDetails.created_at, {
+                zone: "utc",
+              })
+                .setZone(DateTime.local().zoneName)
+                .toLocaleString(DateTime.DATE_FULL)}
             </Heading>
             <Heading className="text-white text-xl font-medium mt-2">
               at 10:30pm
@@ -54,7 +47,7 @@ export default function InterfaceTemplate({
 
           {/* Case buttons */}
           <Box className="px-8 mt-6 flex-row flex-wrap gap-2">
-            {caseData.caseOptions.map((tag, index) => (
+            {tags.map((tag, index) => (
               <Text
                 key={index}
                 className="bg-background-blueGray text-white px-3.5 py-1 rounded-full text-xs border border-border-tag font-normal"
@@ -68,11 +61,9 @@ export default function InterfaceTemplate({
           <Box className="mx-8 mt-4 border border-neutral-700 rounded-lg px-7 py-5">
             <HStack className="justify-between items-center">
               <VStack className="gap-2">
-                <Text className="text-white text-lg font-normal">
-                  {caseData.caseManager.name}
-                </Text>
+                <Text className="text-white text-lg font-normal">{"Name"}</Text>
                 <Text className="text-white text-sm font-normal -mt-1">
-                  {caseData.caseManager.role}
+                  {"case manager"}
                 </Text>
               </VStack>
               <Button className="rounded-md w-20 px-1 h-10">
@@ -90,7 +81,7 @@ export default function InterfaceTemplate({
             </Heading>
 
             {/* Resource Cards */}
-            {caseData.resources.map((resource, i) => (
+            {resources.map((resource, i) => (
               <BookmarkCard
                 key={i}
                 item={{

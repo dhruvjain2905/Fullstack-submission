@@ -2,99 +2,77 @@ import { useAuth } from "@/hooks/AuthContext";
 import CaseService from "@/lib/services/case-service";
 import SituationService from "@/lib/services/situation-service";
 import UserService from "@/lib/services/user-service";
-import { CaseStatus } from "@/lib/types/case";
 import HomeTemplate from "@/templates/home";
-import { format } from "date-fns";
-import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
 export default function Home() {
-  const router = useRouter();
   const { user } = useAuth();
-  const [userName, setUserName] = useState("");
-
-  const [incidents, setIncidents] = useState<
-    Array<{ date: string; tags: string[] }>
-  >([]);
-  const [isLoading, setIsLoading] = useState(true);
-
   const userService = new UserService();
   const caseService = new CaseService();
   const situationService = new SituationService();
 
-  useEffect(() => {
-    const fetchUserName = async () => {
-      try {
-        const userData = await userService.getUserById(user?.id || "");
-        setUserName(`${userData.first_name} ${userData.last_name}`);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
+  // 1. Fetch user name
+  const {
+    data: userName,
+    isLoading: isUserLoading,
+    error: userError,
+  } = useQuery({
+    queryKey: ["user", user?.id],
+    queryFn: async () => {
+      if (!user?.id) return "";
+      const userData = await userService.getUserById(user.id);
+      return `${userData.first_name} ${userData.last_name}`;
+    },
+    enabled: !!user?.id,
+  });
 
-    if (user?.id) {
-      fetchUserName();
-    }
-  }, [user?.id]);
+  // 1. Fetch list of cases first
+  const {
+    data: caseList,
+    isLoading: isCasesLoading,
+    error: casesError,
+  } = useQuery({
+    queryKey: ["cases", user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      return await caseService.getCasesByCaseManagerId(user.id);
+    },
+    enabled: !!user?.id,
+  });
 
-  useEffect(() => {
-    const fetchCasesAndSituations = async () => {
-      if (!user?.id) return;
+  // 2. Fetch details for each case under unique queryKey
+  const caseQueries = useQueries({
+    queries:
+      caseList?.map((caseItem) => ({
+        queryKey: ["case", caseItem.id],
+        queryFn: async () => {
+          const caseSituations =
+            await situationService.getCaseSituationsByCaseId(caseItem.id);
+          const tags = await Promise.all(
+            caseSituations.map(async (cs) => {
+              const situation = await situationService.getSituationById(
+                cs.situation_id
+              );
+              return situation.title;
+            })
+          );
+          return {
+            caseDetails: caseItem,
+            tags,
+          };
+        },
+        enabled: !!caseItem.id,
+      })) || [],
+  });
 
-      try {
-        setIsLoading(true);
-
-        const allCases = await caseService.getCasesByCaseManagerId(user.id);
-
-        const openCases = allCases.filter(
-          (caseItem) => caseItem.status === CaseStatus.OPEN
-        );
-
-        const formattedIncidents = await Promise.all(
-          openCases.map(async (caseItem) => {
-
-            const caseSituations = await situationService.getCaseSituationsByCaseId(
-              caseItem.id
-            );
-
-            const situationTitles = await Promise.all(
-              caseSituations.map(async (cs) => {
-                const situation = await situationService.getSituationById(
-                  cs.situation_id
-                );
-                return situation.title
-              })
-            );
-
-            const formattedDate = format(
-              new Date(caseItem.created_at),
-              "MMMM d, yyyy"
-            );
-
-            return {
-              date: formattedDate,
-              tags: situationTitles,
-            };
-          })
-        );
-
-        setIncidents(formattedIncidents);
-      } catch (error) {
-        console.error("Error fetching cases and situations:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchCasesAndSituations();
-  }, [user?.id]);
+  const incidents = caseQueries.map((q) => q.data).filter((data) => !!data);
 
   return (
     <HomeTemplate
-      userName={userName}
+      userName={userName || ""}
       isCaseManager={true}
-      incidents={incidents}
-      isLoading={isLoading}
+      incidents={incidents || []}
+      isLoading={isUserLoading || isCasesLoading}
     />
   );
 }

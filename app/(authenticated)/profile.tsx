@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/AuthContext";
 import UserService from "@/lib/services/user-service";
 import { supabase } from "@/lib/supabase";
 import { User } from "@/lib/types/user";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, SafeAreaView, View } from "react-native";
@@ -26,6 +27,8 @@ export default function Profile() {
   const [hasEditedDateOfBirth, setHasEditedDateOfBirth] = useState(false);
   const [hasEditedEmergencyContact, setHasEditedEmergencyContact] =
     useState(false);
+
+  const queryClient = useQueryClient();
 
   const userService = new UserService();
 
@@ -192,6 +195,11 @@ export default function Profile() {
     }
   };
 
+  const handleSignOut = () => {
+    queryClient.invalidateQueries();
+    signOut();
+  };
+
   return (
     <ThemedView>
       <SafeAreaView className="size-full flex justify-center items-center">
@@ -316,13 +324,7 @@ export default function Profile() {
             </ButtonText>
           </Button>
 
-          <Button
-            action="default"
-            size="sm"
-            onPress={() => {
-              signOut();
-            }}
-          >
+          <Button action="default" size="sm" onPress={handleSignOut}>
             <ButtonText className="text-white">Sign Out</ButtonText>
           </Button>
         </View>

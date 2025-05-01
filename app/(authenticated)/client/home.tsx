@@ -3,7 +3,7 @@ import CaseService from "@/lib/services/case-service";
 import SituationService from "@/lib/services/situation-service";
 import UserService from "@/lib/services/user-service";
 import HomeTemplate from "@/templates/home";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
 export default function Home() {
   const { user } = useAuth();
@@ -26,24 +26,29 @@ export default function Home() {
     enabled: !!user?.id,
   });
 
-  // 2. Fetch open cases with situation tags
+  // 1. Fetch list of cases first
   const {
-    data: incidents,
+    data: caseList,
     isLoading: isCasesLoading,
     error: casesError,
   } = useQuery({
     queryKey: ["cases", user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
+      return await caseService.getCasesByClientId(user.id);
+    },
+    enabled: !!user?.id,
+  });
 
-      const cases = await caseService.getCasesByClientId(user.id);
-
-      const formattedIncidents = await Promise.all(
-        cases.map(async (caseItem) => {
+  // 2. Fetch details for each case under unique queryKey
+  const caseQueries = useQueries({
+    queries:
+      caseList?.map((caseItem) => ({
+        queryKey: ["case", caseItem.id],
+        queryFn: async () => {
           const caseSituations =
             await situationService.getCaseSituationsByCaseId(caseItem.id);
-
-          const titles = await Promise.all(
+          const tags = await Promise.all(
             caseSituations.map(async (cs) => {
               const situation = await situationService.getSituationById(
                 cs.situation_id
@@ -51,23 +56,16 @@ export default function Home() {
               return situation.title;
             })
           );
-
-          console.log({
-            caseDetails: caseItem,
-            tags: titles,
-          });
-
           return {
             caseDetails: caseItem,
-            tags: titles,
+            tags,
           };
-        })
-      );
-
-      return formattedIncidents;
-    },
-    enabled: !!user?.id,
+        },
+        enabled: !!caseItem.id,
+      })) || [],
   });
+
+  const incidents = caseQueries.map((q) => q.data).filter((data) => !!data);
 
   return (
     <HomeTemplate
