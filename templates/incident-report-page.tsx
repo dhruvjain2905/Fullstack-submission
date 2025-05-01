@@ -29,7 +29,7 @@ export default function IncidentReportPage({
               <Box className="flex-1 w-full flex flex-col">
                 <Box className="mt-12 mb-12">
                   <View className="w-full flex flex-col items-center justify-end">
-                    <Text className="text-lg opacity-40 mb-4">{overline}</Text>
+                    <Text className="text-lg opacity-40 mb-1">{overline}</Text>
                     <Text className="text-2xl font-bold">{title}</Text>
                   </View>
                 </Box>

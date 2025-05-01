@@ -56,7 +56,7 @@ export default function IncidentPage() {
     >
       <Textarea className="wb-4 mb-4 flex-1" size="lg">
         <TextareaInput
-          className="h-64"
+          className="h-64 placeholder:text-neutral-500"
           placeholder={`Someone is forcing me to do things I don’t want to do, and I don’t know how to get away.`}
           value={incident}
           onChangeText={setIncident}
