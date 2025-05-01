@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 
 export default function IncidentView() {
-  const { id } = useLocalSearchParams();
+  const { id, isCaseManager } = useLocalSearchParams();
 
   const { user } = useAuth();
 
@@ -104,6 +104,7 @@ export default function IncidentView() {
       caseDetails={caseDataWithTags.caseDetails}
       tags={caseDataWithTags.tags}
       resources={resources || []}
+      isCaseManager={isCaseManager === "true"}
     />
   );
 }
