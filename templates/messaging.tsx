@@ -16,6 +16,8 @@ import Feather from "@expo/vector-icons/Feather";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
+import { Stack, useNavigation } from "expo-router";
+import { useLayoutEffect } from "react";
 
 interface MessagingProps {
   recipientId: string;
@@ -23,6 +25,7 @@ interface MessagingProps {
 
 export default function Messaging({ recipientId }: MessagingProps) {
   const { user } = useAuth();
+  const navigation = useNavigation();
   const userService = new UserService();
   const messageService = new MessageService();
   const queryClient = useQueryClient();
@@ -31,11 +34,18 @@ export default function Messaging({ recipientId }: MessagingProps) {
   const [messages, setMessages] = useState<any[]>([]);
   const [inputText, setInputText] = useState("");
   const [initials, setInitials] = useState("");
+  const [recipientName, setRecipientName] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
   const handleNewMessage = (payload: any) => {
     setMessages((prevMessages) => [...prevMessages, { ...payload.new }]);
   };
+
+  useLayoutEffect(() => {
+    if (recipientName) {
+      navigation.setOptions({ title: recipientName });
+    }
+  }, [navigation, recipientName]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -54,6 +64,8 @@ export default function Messaging({ recipientId }: MessagingProps) {
           userService.getUserById(recipientId),
         ]);
 
+        
+        
         if (messagesData) {
           setMessages(messagesData);
         }
@@ -62,10 +74,12 @@ export default function Messaging({ recipientId }: MessagingProps) {
           setInitials(
             getInitials(userData.first_name, userData.last_name) ?? "--"
           );
+          setRecipientName(`${userData.first_name} ${userData.last_name}`);
         }
       } catch (error) {
         console.error("Error fetching messages data:", error);
         setInitials("--");
+        setRecipientName("Unknown Contact");
       } finally {
         setIsLoading(false);
       }
@@ -126,6 +140,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   return (
     <ThemedView style={{ flex: 1 }}>
+      <Stack.Screen options={{ headerTitle: recipientName, headerTitleStyle:{color:"white"} }} />
       <SafeAreaView style={{ flex: 1 }}>
         <VStack style={{ width: "100%", height: "100%" }}>
           {isLoading ? (
@@ -264,9 +279,6 @@ export default function Messaging({ recipientId }: MessagingProps) {
                 }}
                 placeholderTextColor="#737373"
               ></TextareaInput>
-              <TouchableOpacity>
-                <Feather name="image" size={22} color="white" />
-              </TouchableOpacity>
             </Textarea>
 
             <Box
