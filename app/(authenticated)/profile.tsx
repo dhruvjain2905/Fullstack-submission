@@ -1,5 +1,5 @@
 import { Avatar } from "@/components/Avatar";
-import { ThemedView } from "@/components/ThemedView";
+import CenteredScrollView from "@/components/CenteredScrollView";
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Input, InputField } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { User } from "@/lib/types/user";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, SafeAreaView, View } from "react-native";
+import { Alert, View } from "react-native";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
@@ -23,7 +23,6 @@ export default function Profile() {
   const [emergencyContact, setEmergencyContact] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [hasEditedEmail, setHasEditedEmail] = useState(false);
-  const [hasEditedPassword, setHasEditedPassword] = useState(false);
   const [hasEditedDateOfBirth, setHasEditedDateOfBirth] = useState(false);
   const [hasEditedEmergencyContact, setHasEditedEmergencyContact] =
     useState(false);
@@ -63,11 +62,6 @@ export default function Profile() {
   const handleEmailChange = (text: string) => {
     setHasEditedEmail(true);
     setEmail(text);
-  };
-
-  const handlePasswordChange = (text: string) => {
-    setHasEditedPassword(true);
-    setPassword(text);
   };
 
   const handleDateOfBirthChange = (text: string) => {
@@ -115,16 +109,6 @@ export default function Profile() {
         }
       }
 
-      // Validate password only if it's been edited
-      if (hasEditedPassword) {
-        if (!password) {
-          throw new Error("Please enter a password");
-        }
-        if (password.length < 8) {
-          throw new Error("Password must be at least 8 characters long");
-        }
-      }
-
       // Validate date of birth if it's been edited
       if (hasEditedDateOfBirth && !validateDateOfBirth(dateOfBirth)) {
         throw new Error("Please enter a valid date of birth (MM/DD/YYYY)");
@@ -145,15 +129,6 @@ export default function Profile() {
         });
 
         if (updateEmailError) throw updateEmailError;
-      }
-
-      // Update password in auth if it's been edited
-      if (hasEditedPassword) {
-        const { error: updatePasswordError } = await supabase.auth.updateUser({
-          password: password,
-        });
-
-        if (updatePasswordError) throw updatePasswordError;
       }
 
       // Convert date of birth to ISO format if it exists
@@ -201,142 +176,118 @@ export default function Profile() {
   };
 
   return (
-    <ThemedView>
-      <SafeAreaView className="size-full flex justify-center items-center">
-        <Box className="flex flex-col items-center">
-          <Avatar
-            firstName={currentUser?.first_name ?? ""}
-            lastName={currentUser?.last_name ?? ""}
-          />
-          <Text className="text-white text-center text-2xl mt-6">
-            {currentUser
-              ? `${currentUser.first_name} ${currentUser.last_name}`
-              : "Loading..."}
-          </Text>
-          <Text className="text-white text-center text-md mt-1">
-            {currentUser?.role
-              ? currentUser.role
-                  .split("_")
-                  .map(
-                    (word) =>
-                      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-                  )
-                  .join(" ")
-              : "Loading..."}
-          </Text>
-        </Box>
+    <CenteredScrollView className="pb-6 px-6">
+      <Box className="flex flex-col items-center">
+        <Avatar
+          firstName={currentUser?.first_name ?? ""}
+          lastName={currentUser?.last_name ?? ""}
+        />
+        <Text className="text-white text-center text-2xl mt-6">
+          {currentUser
+            ? `${currentUser.first_name} ${currentUser.last_name}`
+            : "Loading..."}
+        </Text>
+        <Text className="text-white text-center text-md mt-1">
+          {currentUser?.role
+            ? currentUser.role
+                .split("_")
+                .map(
+                  (word) =>
+                    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                )
+                .join(" ")
+            : "Loading..."}
+        </Text>
+      </Box>
 
-        <View className="w-96 items-center mt-6">
-          <View className="w-full mb-4">
-            <Text className="font-small text-white mb-2">Email</Text>
-            <Input
-              size="md"
-              variant="outline"
-              className="bg-black h-12 rounded-xl"
-            >
-              <InputField
-                placeholder="example@gmail.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                value={hasEditedEmail ? email : currentUser?.email || ""}
-                onChangeText={handleEmailChange}
-              />
-            </Input>
-          </View>
-
-          <View className="w-full mb-4 relative">
-            <Text className="font-small text-white mb-2">
-              Enter your password
-            </Text>
-            <Input
-              size="md"
-              variant="outline"
-              className="bg-black h-12 rounded-xl flex-row items-center"
-            >
-              <InputField
-                placeholder="Enter new password"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                secureTextEntry
-                value={hasEditedPassword ? password : "••••••••"}
-                onChangeText={handlePasswordChange}
-              />
-            </Input>
-          </View>
-
-          <View className="w-full mb-4 relative">
-            <Text className="font-small text-white mb-2">Date of Birth</Text>
-            <Input
-              size="md"
-              variant="outline"
-              className="bg-black h-12 rounded-xl flex-row items-center"
-            >
-              <InputField
-                placeholder="MM/DD/YYYY"
-                keyboardType="numeric"
-                autoCapitalize="none"
-                value={
-                  hasEditedDateOfBirth
-                    ? dateOfBirth
-                    : currentUser?.date_of_birth
-                      ? (() => {
-                          const date = new Date(currentUser.date_of_birth);
-                          date.setMinutes(
-                            date.getMinutes() + date.getTimezoneOffset()
-                          );
-                          return date.toLocaleDateString("en-US", {
-                            month: "2-digit",
-                            day: "2-digit",
-                            year: "numeric",
-                          });
-                        })()
-                      : ""
-                }
-                onChangeText={handleDateOfBirthChange}
-              />
-            </Input>
-          </View>
-
-          <View className="w-full mb-4 relative">
-            <Text className="font-small text-white mb-2">
-              Emergency Contact
-            </Text>
-            <Input
-              size="md"
-              variant="outline"
-              className="bg-black h-12 rounded-xl flex-row items-center"
-            >
-              <InputField
-                placeholder="XXXXXXXX"
-                keyboardType="phone-pad"
-                autoCapitalize="none"
-                value={
-                  hasEditedEmergencyContact
-                    ? emergencyContact
-                    : currentUser?.emergency_contact?.toString() || ""
-                }
-                onChangeText={handleEmergencyContactChange}
-              />
-            </Input>
-          </View>
-
-          <Button
-            className="w-full h-12 mb-4 mt-7"
+      <View className="w-full items-center mt-6">
+        <View className="w-full mb-4">
+          <Text className="font-small text-white mb-2">Email</Text>
+          <Input
             size="md"
-            onPress={handleSave}
-            disabled={isLoading}
+            variant="outline"
+            className="bg-black h-12 rounded-xl"
           >
-            <ButtonText className="text-white">
-              {isLoading ? "Saving..." : "Save"}
-            </ButtonText>
-          </Button>
-
-          <Button action="default" size="sm" onPress={handleSignOut}>
-            <ButtonText className="text-white">Sign Out</ButtonText>
-          </Button>
+            <InputField
+              placeholder="example@gmail.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              value={hasEditedEmail ? email : currentUser?.email || ""}
+              onChangeText={handleEmailChange}
+            />
+          </Input>
         </View>
-      </SafeAreaView>
-    </ThemedView>
+
+        <View className="w-full mb-4 relative">
+          <Text className="font-small text-white mb-2">Date of Birth</Text>
+          <Input
+            size="md"
+            variant="outline"
+            className="bg-black h-12 rounded-xl flex-row items-center"
+          >
+            <InputField
+              placeholder="MM/DD/YYYY"
+              keyboardType="numeric"
+              autoCapitalize="none"
+              value={
+                hasEditedDateOfBirth
+                  ? dateOfBirth
+                  : currentUser?.date_of_birth
+                    ? (() => {
+                        const date = new Date(currentUser.date_of_birth);
+                        date.setMinutes(
+                          date.getMinutes() + date.getTimezoneOffset()
+                        );
+                        return date.toLocaleDateString("en-US", {
+                          month: "2-digit",
+                          day: "2-digit",
+                          year: "numeric",
+                        });
+                      })()
+                    : ""
+              }
+              onChangeText={handleDateOfBirthChange}
+            />
+          </Input>
+        </View>
+
+        <View className="w-full mb-4 relative">
+          <Text className="font-small text-white mb-2">Emergency Contact</Text>
+          <Input
+            size="md"
+            variant="outline"
+            className="bg-black h-12 rounded-xl flex-row items-center"
+          >
+            <InputField
+              placeholder="XXXXXXXX"
+              keyboardType="phone-pad"
+              autoCapitalize="none"
+              value={
+                hasEditedEmergencyContact
+                  ? emergencyContact
+                  : currentUser?.emergency_contact?.toString() || ""
+              }
+              onChangeText={handleEmergencyContactChange}
+            />
+          </Input>
+        </View>
+
+        <Button
+          className="w-full mb-4 mt-7"
+          size="md"
+          onPress={handleSave}
+          disabled={isLoading}
+        >
+          <ButtonText className="text-white">
+            {isLoading ? "Saving..." : "Save"}
+          </ButtonText>
+        </Button>
+
+        <Button action="default" size="sm" onPress={handleSignOut}>
+          <ButtonText className="text-white">Sign Out</ButtonText>
+        </Button>
+      </View>
+    </CenteredScrollView>
   );
 }

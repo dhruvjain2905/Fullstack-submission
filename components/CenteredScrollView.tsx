@@ -14,14 +14,14 @@ import { ThemedView } from "./ThemedView";
 
 interface CenteredScrollViewProps {
   children: ReactNode;
-  style?: ViewStyle;
+  className?: string;
   contentContainerStyle?: ViewStyle;
   scrollViewProps?: ScrollViewProps;
 }
 
 export default function CenteredScrollView({
   children,
-  style,
+  className,
   contentContainerStyle,
   scrollViewProps,
 }: CenteredScrollViewProps) {
@@ -46,7 +46,9 @@ export default function CenteredScrollView({
           showsVerticalScrollIndicator={false}
           {...scrollViewProps}
         >
-          <View style={styles.inner}>{children}</View>
+          <View style={styles.inner} className={className}>
+            {children}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </ThemedView>
