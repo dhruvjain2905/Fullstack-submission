@@ -214,7 +214,15 @@ export default function Profile() {
               : "Loading..."}
           </Text>
           <Text className="text-white text-center text-md mt-1">
-            {currentUser?.role?.toLowerCase() || "Loading..."}
+            {currentUser?.role
+              ? currentUser.role
+                  .split("_")
+                  .map(
+                    (word) =>
+                      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                  )
+                  .join(" ")
+              : "Loading..."}
           </Text>
         </Box>
 

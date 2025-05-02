@@ -16,9 +16,9 @@ export default function IncidentReportPage({
   const router = useRouter();
 
   return (
-    <ThemedView>
+    <ThemedView className="flex-1">
       <SafeAreaView>
-        <View className="size-full px-8 flex">
+        <View className="size-full px-8">
           <Box
             className="size-full"
             style={{

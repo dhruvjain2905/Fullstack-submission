@@ -90,6 +90,7 @@ export default function HomeTemplate({
                   key={index}
                   caseDetails={incident.caseDetails}
                   tags={incident.tags}
+                  isCaseManager={isCaseManager}
                 />
               ))
             )}

@@ -12,9 +12,11 @@ import { VStack } from "./ui/vstack";
 
 export default function BookmarkCard({
   item,
+  isCaseManager = false,
   onToggle,
 }: {
   item: BookmarkWithResource & { isSaved: boolean };
+  isCaseManager?: boolean;
   onToggle: (id: string) => void;
 }) {
   return (
@@ -29,27 +31,30 @@ export default function BookmarkCard({
     >
       <Box
         key={item.resource_id}
-        className="mb-4 border border-neutral-700 rounded-lg pr-4 bg-background-BGGray"
+        className="mb-4 border border-neutral-700 rounded-lg bg-background-BGGray"
       >
-        <HStack className="w-72">
-          <Pressable onPress={() => onToggle(item.resource_id)} className="p-4">
-            {item.isSaved ? (
-              <MaterialIcons
-                name="bookmark"
-                size={24}
-                color="white"
-                className="mt-1"
-              />
-            ) : (
-              <MaterialIcons
-                name="bookmark-border"
-                size={24}
-                color="white"
-                className="mt-1"
-              />
-            )}
-          </Pressable>
-          <VStack className="gap-3 w-full py-4">
+        <HStack className="w-full px-5 py-6 gap-6">
+          {!isCaseManager && (
+            <Pressable onPress={() => onToggle(item.resource_id)}>
+              {item.isSaved ? (
+                <MaterialIcons
+                  name="bookmark"
+                  size={24}
+                  color="white"
+                  className="mt-1"
+                />
+              ) : (
+                <MaterialIcons
+                  name="bookmark-border"
+                  size={24}
+                  color="white"
+                  className="mt-1"
+                />
+              )}
+            </Pressable>
+          )}
+
+          <VStack className="gap-3 flex-1">
             <Heading className="text-white text-lg font-normal">
               {item.resource.title}
             </Heading>
