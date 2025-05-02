@@ -6,6 +6,7 @@ export interface Message {
   user_id: string;
   content: string;
   sent_at: Date;
+  is_read: boolean;
 }
 
 export interface CreateMessageDto {

@@ -11,6 +11,7 @@ class MessageService {
         {
           ...data,
           sent_at: new Date().toISOString(),
+          is_read: false,
         },
       ])
       .select()
@@ -68,5 +69,43 @@ class MessageService {
 
     return data[0] || null;
   }
+
+  async markMessagesAsRead({
+    senderId,
+    recipientId,
+  }: {
+    senderId: string;
+    recipientId: string;
+  }): Promise<void> {
+    const { error } = await supabase
+      .from("messages")
+      .update({ is_read: true })
+      .eq("sender_user_id", senderId)
+      .eq("recipient_user_id", recipientId)
+      .is("is_read", false);
+
+    if (error) {
+      console.error("Failed to mark messages as read:", error);
+    }
+  }
+
+  async getUnreadCount(
+    senderUserId: string,
+    recipientUserId: string
+  ): Promise<number> {
+    const { count, error } = await supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("sender_user_id", senderUserId)
+      .eq("recipient_user_id", recipientUserId)
+      .eq("is_read", false);
+
+    if (error) {
+      console.error("Error fetching unread count:", error);
+      return 0;
+    }
+    return count ?? 0;
+  }
 }
+
 export default MessageService;
