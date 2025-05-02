@@ -38,12 +38,17 @@ export default function AllClientsPage() {
             client.id,
             caseManagerId
           );
+          const unreadCount = await messageService.getUnreadCount(
+            client.id,
+            caseManagerId
+          );
 
           return {
             ...client,
             first_name: user.first_name,
             last_name: user.last_name,
             latestMessage: latestMessage || null,
+            unreadCount,
           };
         })
       );
@@ -135,16 +140,33 @@ export default function AllClientsPage() {
                                 formatMessageTime(client.latestMessage.sent_at)}
                             </Text>
                           </Box>
-
-                          <Text
-                            className="opacity-40"
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            {client.latestMessage
-                              ? client.latestMessage.content
-                              : "No messages"}
-                          </Text>
+                          <Box className="flex-row justify-between">
+                            <Text
+                              className="opacity-40"
+                              numberOfLines={1}
+                              ellipsizeMode="tail"
+                            >
+                              {client.latestMessage
+                                ? client.latestMessage.content
+                                : "No messages"}
+                            </Text>
+                            {client.unreadCount > 0 && (
+                              <Box
+                                style={{
+                                  width: 20,
+                                  height: 20,
+                                  borderRadius: 24,
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                }}
+                                className="bg-blue-400"
+                              >
+                                <Text className="text-neutral-600 text-xs">
+                                  {client.unreadCount}
+                                </Text>
+                              </Box>
+                            )}
+                          </Box>
                         </Box>
                       </Box>
                     </TouchableOpacity>

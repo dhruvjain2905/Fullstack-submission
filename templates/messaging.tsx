@@ -55,6 +55,11 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
         if (messagesData) {
           setMessages(messagesData);
+          await messageService.markMessagesAsRead({
+            senderId: recipientId,
+            recipientId: user.id,
+          });
+          queryClient.invalidateQueries({ queryKey: ["clients", user.id] });
         }
 
         if (userData) {
