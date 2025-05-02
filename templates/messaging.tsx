@@ -13,10 +13,9 @@ import { CreateMessageDto } from "@/lib/types/message";
 import { getInitials } from "@/lib/utils";
 import Feather from "@expo/vector-icons/Feather";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
 import { Stack, useNavigation } from "expo-router";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SafeAreaView, ScrollView, TouchableOpacity } from "react-native";
 
 interface MessagingProps {
   recipientId: string;
@@ -63,8 +62,6 @@ export default function Messaging({ recipientId }: MessagingProps) {
           userService.getUserById(recipientId),
         ]);
 
-        
-        
         if (messagesData) {
           setMessages(messagesData);
           await messageService.markMessagesAsRead({
@@ -144,7 +141,12 @@ export default function Messaging({ recipientId }: MessagingProps) {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <Stack.Screen options={{ headerTitle: recipientName, headerTitleStyle:{color:"white"} }} />
+      <Stack.Screen
+        options={{
+          headerTitle: recipientName,
+          headerTitleStyle: { color: "white" },
+        }}
+      />
       <SafeAreaView style={{ flex: 1 }}>
         <VStack style={{ width: "100%", height: "100%" }}>
           {isLoading ? (
@@ -282,7 +284,7 @@ export default function Messaging({ recipientId }: MessagingProps) {
                   padding: 0,
                 }}
                 placeholderTextColor="#737373"
-                ></TextareaInput>
+              ></TextareaInput>
             </Textarea>
 
             <TouchableOpacity

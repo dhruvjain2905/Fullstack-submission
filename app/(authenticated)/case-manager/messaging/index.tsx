@@ -4,13 +4,13 @@ import { Box } from "@/components/ui/box";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/AuthContext";
-import CaseService from "@/lib/services/case-service";
 import MessageService from "@/lib/services/message-service";
 import UserService from "@/lib/services/user-service";
-import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { DateTime } from "luxon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TouchableOpacity } from "react-native";
 
 export default function AllClientsPage() {
@@ -18,8 +18,9 @@ export default function AllClientsPage() {
   const [search, setSearch] = useState("");
   const caseManagerId = user.id;
   const userService = new UserService();
-  const caseService = new CaseService();
   const messageService = new MessageService();
+
+  const queryClient = useQueryClient();
 
   // Get clients for the case manager
   const {
@@ -55,7 +56,31 @@ export default function AllClientsPage() {
     },
   });
 
-  console.log({ clients, clientsError, caseManagerId });
+  useEffect(() => {
+    const invalidateQueries = () => {
+      queryClient.invalidateQueries({ queryKey: ["clients", caseManagerId] });
+    };
+
+    const channel = supabase
+      .channel("messages")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `recipient_user_id=eq.${user.id}`,
+        },
+        invalidateQueries
+      )
+      .subscribe();
+
+    invalidateQueries();
+
+    return () => {
+      channel.unsubscribe();
+    };
+  }, [caseManagerId]);
 
   // Function to format message time:
   // If the message was sent today, display the time
